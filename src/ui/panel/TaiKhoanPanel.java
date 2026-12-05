@@ -85,18 +85,21 @@ public class TaiKhoanPanel extends JPanel {
         JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         btnBar.setOpaque(false);
         JButton btnAdd = UITheme.createButton("+ Tạo tài khoản", UITheme.PRIMARY);
+        JButton btnEdit = UITheme.createButton("Cập nhật TK", new Color(14, 116, 144));
         JButton btnRole = UITheme.createButton("Phân quyền", UITheme.SUCCESS);
         JButton btnToggle = UITheme.createButton("Khóa / Mở khóa", UITheme.WARNING);
         JButton btnReset = UITheme.createButton("Đặt lại MK", UITheme.DANGER);
         JButton btnRefresh = UITheme.createButton("Tải lại", UITheme.MUTED_TEXT);
 
         btnAdd.addActionListener(e -> openCreateAccountDialog());
+        btnEdit.addActionListener(e -> openUpdateAccountDialog());
         btnRole.addActionListener(e -> openChangeRoleDialog());
         btnToggle.addActionListener(e -> toggleAccountStatus());
         btnReset.addActionListener(e -> openResetPasswordDialog());
         btnRefresh.addActionListener(e -> { loadTaiKhoan(); loadAuditLogs(); });
 
         btnBar.add(btnAdd);
+        btnBar.add(btnEdit);
         btnBar.add(btnRole);
         btnBar.add(btnToggle);
         btnBar.add(btnReset);
@@ -232,6 +235,65 @@ public class TaiKhoanPanel extends JPanel {
                 dlg.dispose();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Không thể tạo tài khoản", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        btns.add(btnCancel);
+        btns.add(btnSave);
+
+        dlg.setLayout(new BorderLayout());
+        dlg.add(form, BorderLayout.CENTER);
+        dlg.add(btns, BorderLayout.SOUTH);
+        dlg.pack();
+        dlg.setLocationRelativeTo(owner);
+        dlg.setVisible(true);
+    }
+
+    private void openUpdateAccountDialog() {
+        int row = getSelectedModelRow();
+        if (row < 0) return;
+        String maTK = (String) tkModel.getValueAt(row, 0);
+        String hoTen = (String) tkModel.getValueAt(row, 2);
+        String username = (String) tkModel.getValueAt(row, 3);
+        String currentRole = (String) tkModel.getValueAt(row, 4);
+        String currentStatus = (String) tkModel.getValueAt(row, 5);
+
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        JDialog dlg = new JDialog(owner, "Cập nhật thông tin tài khoản — " + maTK, Dialog.ModalityType.APPLICATION_MODAL);
+        dlg.setResizable(false);
+
+        JTextField txtUser = new JTextField(username, 20);
+        txtUser.setEditable(false); // Không cho phép thay đổi tên đăng nhập (UC 2.2.1.3)
+        JComboBox<String> cboRole = new JComboBox<>(ROLES);
+        cboRole.setSelectedItem(currentRole);
+        JComboBox<String> cboStatus = new JComboBox<>(new String[]{"Hoạt động", "Bị khóa"});
+        cboStatus.setSelectedItem(currentStatus);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBorder(new EmptyBorder(16, 20, 10, 20));
+        form.setBackground(Color.WHITE);
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(6, 4, 6, 8);
+        g.anchor = GridBagConstraints.WEST;
+
+        addFormRow(form, g, 0, "Nhân viên:", new JLabel(maTK + " - " + hoTen));
+        addFormRow(form, g, 1, "Tên đăng nhập (cố định):", txtUser);
+        addFormRow(form, g, 2, "Vai trò (RBAC):", cboRole);
+        addFormRow(form, g, 3, "Trạng thái:", cboStatus);
+
+        JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
+        btns.setBackground(UITheme.CONTENT_BG);
+        JButton btnCancel = UITheme.createButton("Hủy", UITheme.MUTED_TEXT);
+        JButton btnSave = UITheme.createButton("Lưu thay đổi", UITheme.PRIMARY);
+        btnCancel.addActionListener(e -> dlg.dispose());
+        btnSave.addActionListener(e -> {
+            try {
+                taiKhoanDAO.capNhatTaiKhoan(maTK, (String) cboRole.getSelectedItem(), (String) cboStatus.getSelectedItem());
+                loadTaiKhoan();
+                loadAuditLogs();
+                JOptionPane.showMessageDialog(dlg, "Cập nhật thông tin tài khoản thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                dlg.dispose();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Không thể cập nhật", JOptionPane.ERROR_MESSAGE);
             }
         });
         btns.add(btnCancel);

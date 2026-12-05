@@ -16,7 +16,6 @@ GO
 
 -- Xóa bảng cũ theo thứ tự phụ thuộc khóa ngoại (nếu chạy lại script)
 IF OBJECT_ID('tbl_AuditLog', 'U') IS NOT NULL DROP TABLE tbl_AuditLog;
-IF OBJECT_ID('tbl_DonNghiPhep', 'U') IS NOT NULL DROP TABLE tbl_DonNghiPhep;
 IF OBJECT_ID('tbl_LichLam', 'U') IS NOT NULL DROP TABLE tbl_LichLam;
 IF OBJECT_ID('tbl_DonHang', 'U') IS NOT NULL DROP TABLE tbl_DonHang;
 IF OBJECT_ID('tbl_BienBan', 'U') IS NOT NULL DROP TABLE tbl_BienBan;
@@ -132,7 +131,7 @@ CREATE TABLE tbl_LichLam (
 GO
 
 -- ============================================================================
--- 02 BẢNG PHỤ TRỢ CHO AUDIT LOG & ĐƠN NGHỈ PHÉP (KHÔNG ĐỔI CẤU TRÚC 8 BẢNG CHÍNH)
+-- BẢNG PHỤ TRỢ AUDIT LOG (GHI NHẬT KÝ & LÝ DO HỦY ĐƠN, KHÔNG ĐỔI 8 BẢNG CHÍNH)
 -- ============================================================================
 
 CREATE TABLE tbl_AuditLog (
@@ -142,19 +141,6 @@ CREATE TABLE tbl_AuditLog (
     ChiTiet     NVARCHAR(300)       NULL,
     ThoiGian    DATETIME            NOT NULL DEFAULT GETDATE(),
     CONSTRAINT PK_tbl_AuditLog PRIMARY KEY (MaLog)
-);
-GO
-
-CREATE TABLE tbl_DonNghiPhep (
-    MaDon       VARCHAR(20)     NOT NULL,
-    MaNV        VARCHAR(20)     NOT NULL,
-    TuNgay      DATE            NOT NULL,
-    DenNgay     DATE            NOT NULL,
-    LyDo        NVARCHAR(255)   NOT NULL,
-    TrangThai   NVARCHAR(30)    NOT NULL DEFAULT N'Chờ duyệt',
-    CONSTRAINT PK_tbl_DonNghiPhep PRIMARY KEY (MaDon),
-    CONSTRAINT FK_NghiPhep_NhanVien FOREIGN KEY (MaNV) REFERENCES tbl_NhanVien(MaNV),
-    CONSTRAINT CK_NghiPhep_Ngay CHECK (DenNgay >= TuNgay)
 );
 GO
 
@@ -212,10 +198,6 @@ INSERT INTO tbl_LichLam (MaLich, MaNV, MaDH, NgayLam, CaLam, TrangThaiDoiCa) VAL
 ('LL01', 'NV03', 'DH01', '2026-05-15', N'Ca sáng (08h-12h)',  N'Không'),
 ('LL02', 'NV03', 'DH02', '2026-05-16', N'Ca chiều (13h-17h)', N'Chờ duyệt'),
 ('LL03', 'NV02', 'DH01', '2026-05-15', N'Ca sáng (08h-12h)',  N'Không');
-
-INSERT INTO tbl_DonNghiPhep (MaDon, MaNV, TuNgay, DenNgay, LyDo, TrangThai) VALUES
-('NP01', 'NV03', '2026-05-20', '2026-05-21', N'Việc gia đình tại quê', N'Chờ duyệt'),
-('NP02', 'NV05', '2026-05-05', '2026-05-05', N'Khám sức khỏe định kỳ', N'Đã duyệt');
 
 INSERT INTO tbl_AuditLog (TenDangNhap, HanhDong, ChiTiet) VALUES
 ('ql_studio', N'Khởi tạo hệ thống', N'Tạo dữ liệu mẫu ban đầu cho Aura Media Studio');

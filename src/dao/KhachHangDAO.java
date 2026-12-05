@@ -43,6 +43,14 @@ public class KhachHangDAO {
         }
     }
 
+    public KhachHang findBySdt(String sdt) {
+        if (ValidationUtil.isBlank(sdt)) return null;
+        String clean = sdt.trim();
+        return getAll().stream()
+            .filter(kh -> kh.getSdt().equals(clean))
+            .findFirst().orElse(null);
+    }
+
     public boolean existsBySdt(String sdt, String excludeMaKH) {
         if (!DBConnection.isDemoMode()) {
             String sql = "SELECT COUNT(1) FROM tbl_KhachHang WHERE SDT = ? AND (? IS NULL OR MaKH <> ?)";

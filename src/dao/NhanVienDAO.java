@@ -152,7 +152,6 @@ public class NhanVienDAO {
                     for (String sql : new String[]{
                         "DELETE FROM tbl_TaiKhoan WHERE MaNV = ?",
                         "DELETE FROM tbl_BienBan WHERE MaNV = ?",
-                        "DELETE FROM tbl_DonNghiPhep WHERE MaNV = ?",
                         "DELETE FROM tbl_NhanVien WHERE MaNV = ?"
                     }) {
                         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -174,7 +173,6 @@ public class NhanVienDAO {
         synchronized (DemoDataStore.class) {
             DemoDataStore.TAI_KHOAN.removeIf(t -> t.getMaNV().equalsIgnoreCase(maNV));
             DemoDataStore.BIEN_BAN.removeIf(b -> b.getMaNV().equalsIgnoreCase(maNV));
-            DemoDataStore.DON_NGHI_PHEP.removeIf(d -> d.getMaNV().equalsIgnoreCase(maNV));
             DemoDataStore.NHAN_VIEN.removeIf(n -> n.getMaNV().equalsIgnoreCase(maNV));
         }
         auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Xóa nhân viên", "Xóa nhân viên mã " + maNV);

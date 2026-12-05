@@ -192,6 +192,43 @@ public class TaiKhoanDAO {
             "Tạo tài khoản " + tk.getTenDangNhap() + " (Vai trò: " + tk.getVaiTro() + ")");
     }
 
+    public void capNhatTaiKhoan(String maTK, String vaiTroMoi, String trangThaiMoi) {
+        if (ValidationUtil.isBlank(vaiTroMoi) || ValidationUtil.isBlank(trangThaiMoi)) {
+            throw new IllegalArgumentException("Vai trò và trạng thái không được để trống.");
+        }
+        if (SessionManager.getCurrentUser() != null
+                && SessionManager.getCurrentUser().getMaTK().equalsIgnoreCase(maTK)
+                && !"Hoạt động".equalsIgnoreCase(trangThaiMoi)) {
+            throw new IllegalStateException("Không thể tự khóa tài khoản đang đăng nhập.");
+        }
+        if (!DBConnection.isDemoMode()) {
+            String sql = "UPDATE tbl_TaiKhoan SET VaiTro = ?, TrangThai = ? WHERE MaTK = ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setNString(1, vaiTroMoi);
+                ps.setNString(2, trangThaiMoi);
+                ps.setString(3, maTK);
+                ps.executeUpdate();
+                auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Cập nhật tài khoản",
+                    "Cập nhật mã TK " + maTK + " (Vai trò: " + vaiTroMoi + ", Trạng thái: " + trangThaiMoi + ")");
+                return;
+            } catch (SQLException ex) {
+                DBConnection.setDemoMode(true);
+            }
+        }
+        synchronized (DemoDataStore.class) {
+            for (TaiKhoan tk : DemoDataStore.TAI_KHOAN) {
+                if (tk.getMaTK().equalsIgnoreCase(maTK)) {
+                    tk.setVaiTro(vaiTroMoi);
+                    tk.setTrangThai(trangThaiMoi);
+                    break;
+                }
+            }
+        }
+        auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Cập nhật tài khoản",
+            "Cập nhật mã TK " + maTK + " (Vai trò: " + vaiTroMoi + ", Trạng thái: " + trangThaiMoi + ")");
+    }
+
     public void capNhatTrangThai(String maTK, String trangThaiMoi) {
         if (SessionManager.getCurrentUser() != null
                 && SessionManager.getCurrentUser().getMaTK().equalsIgnoreCase(maTK)

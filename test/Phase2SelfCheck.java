@@ -65,13 +65,18 @@ public class Phase2SelfCheck {
         gcDAO.xoaHoacNgungSuDung("G04");
         assert gcDAO.getAll().stream().noneMatch(g -> g.getMaGoi().equals("G04"));
 
-        // 4. DonHangDAO: JOIN fields + block edit/cancel completed order
+        // 4. DonHangDAO: JOIN fields + block edit/cancel completed order + require cancel reason
         DonHang dh03 = dhDAO.getById("DH03");
         assert dh03 != null && "Vũ Ngọc Diệp".equals(dh03.getTenKhachHang());
         expectThrows(IllegalStateException.class, () -> dhDAO.update(dh03), "Block update completed order");
-        expectThrows(IllegalStateException.class, () -> dhDAO.huyDonHang("DH03"), "Block cancel completed order");
-        dhDAO.huyDonHang("DH02");
+        expectThrows(IllegalStateException.class, () -> dhDAO.huyDonHang("DH03", "Test"), "Block cancel completed order");
+        expectThrows(IllegalArgumentException.class, () -> dhDAO.huyDonHang("DH02", "   "), "Require non-blank cancel reason");
+        dhDAO.huyDonHang("DH02", "Khách đổi kế hoạch");
         assert "Đã hủy".equals(dhDAO.getById("DH02").getTrangThai());
+
+        // Extra checks: findBySdt + capNhatTaiKhoan
+        assert khDAO.findBySdt("0901122334") != null : "findBySdt should find KH01";
+        tkDAO.capNhatTaiKhoan("TK02", "NV tư vấn", "Hoạt động");
 
         // 5. LichLamDAO: block overlapping shift + approve shift swap
         expectThrows(IllegalStateException.class,

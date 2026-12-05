@@ -23,7 +23,6 @@ public final class DemoDataStore {
     public static final List<GoiChup> GOI_CHUP = new ArrayList<>();
     public static final List<DonHang> DON_HANG = new ArrayList<>();
     public static final List<LichLam> LICH_LAM = new ArrayList<>();
-    public static final List<DonNghiPhep> DON_NGHI_PHEP = new ArrayList<>();
     public static final List<AuditLog> AUDIT_LOGS = new ArrayList<>();
 
     private static final AtomicInteger LOG_SEQ = new AtomicInteger(1);
@@ -44,7 +43,6 @@ public final class DemoDataStore {
         GOI_CHUP.clear();
         DON_HANG.clear();
         LICH_LAM.clear();
-        DON_NGHI_PHEP.clear();
         AUDIT_LOGS.clear();
         LOG_SEQ.set(1);
 
@@ -86,9 +84,6 @@ public final class DemoDataStore {
         LICH_LAM.add(new LichLam("LL01", "NV03", "Lê Quốc Duy", "DH01", LocalDate.of(2026, 5, 15), "Ca sáng (08h-12h)", "Không"));
         LICH_LAM.add(new LichLam("LL02", "NV03", "Lê Quốc Duy", "DH02", LocalDate.of(2026, 5, 16), "Ca chiều (13h-17h)", "Chờ duyệt"));
         LICH_LAM.add(new LichLam("LL03", "NV02", "Trần Minh Anh", "DH01", LocalDate.of(2026, 5, 15), "Ca sáng (08h-12h)", "Không"));
-
-        DON_NGHI_PHEP.add(new DonNghiPhep("NP01", "NV03", "Lê Quốc Duy", LocalDate.of(2026, 5, 20), LocalDate.of(2026, 5, 21), "Việc gia đình tại quê", "Chờ duyệt"));
-        DON_NGHI_PHEP.add(new DonNghiPhep("NP02", "NV05", "Hoàng Anh Tuấn", LocalDate.of(2026, 5, 5), LocalDate.of(2026, 5, 5), "Khám sức khỏe định kỳ", "Đã duyệt"));
 
         AUDIT_LOGS.add(new AuditLog(LOG_SEQ.getAndIncrement(), "ql_studio", "Khởi tạo hệ thống", "Tải dữ liệu mẫu Aura Media Studio (Chế độ Demo)", LocalDateTime.now()));
     }

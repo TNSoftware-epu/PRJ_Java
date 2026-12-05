@@ -268,18 +268,56 @@ public class DonHangPanel extends JPanel {
     private void cancelSelectedDonHang() {
         DonHang dh = getSelectedDonHang();
         if (dh == null) return;
-        int ok = JOptionPane.showConfirmDialog(this,
-            "Bạn có chắc chắn muốn hủy đơn hàng '" + dh.getMaDH() + "' (Khách: " + dh.getTenKhachHang() + ")?",
-            "Xác nhận hủy đơn hàng", JOptionPane.YES_NO_OPTION);
-        if (ok != JOptionPane.YES_OPTION) return;
-
-        try {
-            String msg = donHangDAO.huyDonHang(dh.getMaDH());
-            loadData();
-            JOptionPane.showMessageDialog(this, msg, "Thành công", JOptionPane.INFORMATION_MESSAGE);
-        } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không được phép hủy", JOptionPane.ERROR_MESSAGE);
+        if ("Đã hoàn tất".equalsIgnoreCase(dh.getTrangThai()) || "Đang chụp".equalsIgnoreCase(dh.getTrangThai())) {
+            JOptionPane.showMessageDialog(this,
+                "Không được phép hủy đơn hàng '" + dh.getMaDH() + "' đang ở trạng thái '" + dh.getTrangThai() + "'.",
+                "Không được phép hủy", JOptionPane.WARNING_MESSAGE);
+            return;
         }
+
+        Window owner = SwingUtilities.getWindowAncestor(this);
+        JDialog dlg = new JDialog(owner, "Hủy đơn hàng — " + dh.getMaDH(), Dialog.ModalityType.APPLICATION_MODAL);
+        dlg.setResizable(false);
+
+        JTextArea txtLyDo = new JTextArea(3, 24);
+        txtLyDo.setLineWrap(true);
+        txtLyDo.setWrapStyleWord(true);
+        txtLyDo.setFont(UITheme.FONT_REGULAR);
+
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBorder(new EmptyBorder(16, 20, 10, 20));
+        form.setBackground(Color.WHITE);
+        GridBagConstraints g = new GridBagConstraints();
+        g.insets = new Insets(6, 4, 6, 8);
+        g.anchor = GridBagConstraints.WEST;
+
+        addFormRow(form, g, 0, "Đơn hàng:", new JLabel(dh.getMaDH() + " — " + dh.getTenKhachHang()));
+        addFormRow(form, g, 1, "Lý do hủy (*):", new JScrollPane(txtLyDo));
+
+        JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
+        btns.setBackground(UITheme.CONTENT_BG);
+        JButton btnBack = UITheme.createButton("Đóng", UITheme.MUTED_TEXT);
+        JButton btnConfirm = UITheme.createButton("Xác nhận hủy đơn", UITheme.DANGER);
+        btnBack.addActionListener(e -> dlg.dispose());
+        btnConfirm.addActionListener(e -> {
+            try {
+                String msg = donHangDAO.huyDonHang(dh.getMaDH(), txtLyDo.getText().trim());
+                loadData();
+                JOptionPane.showMessageDialog(dlg, msg, "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                dlg.dispose();
+            } catch (Exception ex) {
+                JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Không thể hủy đơn", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        btns.add(btnBack);
+        btns.add(btnConfirm);
+
+        dlg.setLayout(new BorderLayout());
+        dlg.add(form, BorderLayout.CENTER);
+        dlg.add(btns, BorderLayout.SOUTH);
+        dlg.pack();
+        dlg.setLocationRelativeTo(owner);
+        dlg.setVisible(true);
     }
 
     private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {

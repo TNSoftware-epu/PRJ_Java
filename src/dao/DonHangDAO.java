@@ -158,12 +158,19 @@ public class DonHangDAO {
         auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Sửa đơn hàng", "Cập nhật đơn hàng " + dh.getMaDH());
     }
 
-    /**
-     * Luật nghiệp vụ bắt buộc:
-     * - Chỉ cho phép hủy khi trạng thái hiện tại là 'Chờ chụp' hoặc 'Đã đặt cọc' (không cho hủy 'Đã hoàn tất' / 'Đang chụp').
-     * - Nếu đơn đã có lịch phân công trong tbl_LichLam thì chuyển trạng thái sang 'Đã hủy' (không xóa cứng làm mất lịch sử).
-     */
     public String huyDonHang(String maDH) {
+        return huyDonHang(maDH, "Hủy theo yêu cầu khách hàng");
+    }
+
+    /**
+     * Luật nghiệp vụ bắt buộc (SD Hình 2.20):
+     * - Chỉ cho phép hủy khi trạng thái là 'Chờ chụp' hoặc 'Đã đặt cọc' (chặn 'Đã hoàn tất' / 'Đang chụp').
+     * - Bắt buộc nhập lý do hủy và lưu vết vào nhật ký hệ thống (tbl_AuditLog).
+     */
+    public String huyDonHang(String maDH, String lyDo) {
+        if (ValidationUtil.isBlank(lyDo)) {
+            throw new IllegalArgumentException("Vui lòng nhập lý do hủy đơn hàng.");
+        }
         DonHang existing = getById(maDH);
         if (existing == null) {
             throw new IllegalArgumentException("Không tìm thấy đơn hàng '" + maDH + "'.");
@@ -178,13 +185,14 @@ public class DonHangDAO {
             throw new IllegalStateException("Đơn hàng '" + maDH + "' đã ở trạng thái 'Đã hủy'.");
         }
 
+        String note = "Chuyển đơn hàng " + maDH + " -> Đã hủy (Lý do: " + lyDo.trim() + ")";
         if (!DBConnection.isDemoMode()) {
             String sql = "UPDATE tbl_DonHang SET TrangThai = N'Đã hủy' WHERE MaDH = ?";
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, maDH);
                 ps.executeUpdate();
-                auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Hủy đơn hàng", "Chuyển đơn hàng " + maDH + " -> Đã hủy");
+                auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Hủy đơn hàng", note);
                 return "Đã hủy đơn hàng '" + maDH + "' thành công.";
             } catch (SQLException ex) {
                 DBConnection.setDemoMode(true);
@@ -198,7 +206,7 @@ public class DonHangDAO {
                 }
             }
         }
-        auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Hủy đơn hàng", "Chuyển đơn hàng " + maDH + " -> Đã hủy");
+        auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Hủy đơn hàng", note);
         return "Đã hủy đơn hàng '" + maDH + "' thành công.";
     }
 
