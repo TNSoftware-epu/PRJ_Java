@@ -65,10 +65,7 @@ public class NhanVienPanel extends JPanel {
         pnlBbTab.setBorder(new EmptyBorder(12, 12, 12, 12));
 
         for (JButton b : new JButton[]{btnAdd, btnEdit, btnDel, btnCsv, btnReload, btnAddBB, btnDelBB}) {
-            b.setFocusPainted(false);
-            b.setOpaque(true);
-            b.setBorderPainted(false);
-            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            UITheme.styleActionButton(b);
         }
 
         tblNV.setModel(nvModel);
@@ -225,7 +222,7 @@ public class NhanVienPanel extends JPanel {
         pnlNvTab.setLayout(new java.awt.BorderLayout(10, 10));
 
         pnlNvTop.setOpaque(false);
-        pnlNvTop.setLayout(new java.awt.BorderLayout());
+        pnlNvTop.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
 
         pnlNvSearch.setOpaque(false);
         pnlNvSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
@@ -233,13 +230,13 @@ public class NhanVienPanel extends JPanel {
         lblNvSearch.setText("Tìm kiếm:");
         pnlNvSearch.add(lblNvSearch);
 
-        txtNvSearch.setColumns(20);
+        txtNvSearch.setColumns(26);
         pnlNvSearch.add(txtNvSearch);
 
-        pnlNvTop.add(pnlNvSearch, java.awt.BorderLayout.WEST);
+        pnlNvTop.add(pnlNvSearch);
 
         pnlNvBtns.setOpaque(false);
-        pnlNvBtns.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
+        pnlNvBtns.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
 
         btnAdd.setBackground(new java.awt.Color(37, 99, 235));
         btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
@@ -296,7 +293,7 @@ public class NhanVienPanel extends JPanel {
         });
         pnlNvBtns.add(btnReload);
 
-        pnlNvTop.add(pnlNvBtns, java.awt.BorderLayout.EAST);
+        pnlNvTop.add(pnlNvBtns);
 
         pnlNvTab.add(pnlNvTop, java.awt.BorderLayout.NORTH);
 

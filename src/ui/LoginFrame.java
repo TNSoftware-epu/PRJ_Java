@@ -31,16 +31,8 @@ public class LoginFrame extends javax.swing.JFrame {
         chkDemoMode.setSelected(DBConnection.isDemoMode());
         chkDemoMode.setForeground(UITheme.MUTED_TEXT);
         lblHint.setForeground(UITheme.MUTED_TEXT);
-        styleBtn(btnDbConfig);
-        styleBtn(btnLogin);
-    }
-
-    private void styleBtn(JButton btn) {
-        btn.setFocusPainted(false);
-        btn.setOpaque(true);
-        btn.setBorderPainted(false);
-        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(new EmptyBorder(8, 16, 8, 16));
+        UITheme.styleActionButton(btnDbConfig);
+        UITheme.styleActionButton(btnLogin);
     }
 
     @SuppressWarnings("unchecked")

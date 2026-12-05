@@ -34,9 +34,7 @@ public class GoiChupPanel extends JPanel {
         setBorder(new EmptyBorder(18, 20, 18, 20));
         pnlCard.setBorder(new EmptyBorder(14, 14, 14, 14));
         for (JButton b : new JButton[]{btnAdd, btnDetail, btnEdit, btnDel, btnReload}) {
-            b.setFocusPainted(false); b.setOpaque(true); b.setBorderPainted(false);
-            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            b.setBorder(new EmptyBorder(8, 14, 8, 14));
+            UITheme.styleActionButton(b);
         }
         tblData.setModel(model);
         UITheme.styleTable(tblData);
@@ -74,7 +72,7 @@ public class GoiChupPanel extends JPanel {
         pnlCard.setLayout(new java.awt.BorderLayout(10, 10));
 
         pnlTop.setOpaque(false);
-        pnlTop.setLayout(new java.awt.BorderLayout());
+        pnlTop.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
 
         pnlSearch.setOpaque(false);
         pnlSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
@@ -83,13 +81,13 @@ public class GoiChupPanel extends JPanel {
         lblSearch.setText("Tìm gói chụp:");
         pnlSearch.add(lblSearch);
 
-        txtSearch.setColumns(22);
+        txtSearch.setColumns(26);
         pnlSearch.add(txtSearch);
 
-        pnlTop.add(pnlSearch, java.awt.BorderLayout.WEST);
+        pnlTop.add(pnlSearch);
 
         pnlButtons.setOpaque(false);
-        pnlButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
+        pnlButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
 
         btnAdd.setBackground(new java.awt.Color(37, 99, 235));
         btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13));
@@ -146,7 +144,7 @@ public class GoiChupPanel extends JPanel {
         });
         pnlButtons.add(btnReload);
 
-        pnlTop.add(pnlButtons, java.awt.BorderLayout.EAST);
+        pnlTop.add(pnlButtons);
 
         pnlCard.add(pnlTop, java.awt.BorderLayout.NORTH);
 

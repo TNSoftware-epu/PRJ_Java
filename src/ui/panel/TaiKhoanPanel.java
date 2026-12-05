@@ -49,10 +49,7 @@ public class TaiKhoanPanel extends JPanel {
         pnlAccountTab.setBorder(new EmptyBorder(12, 12, 12, 12));
         pnlLogTab.setBorder(new EmptyBorder(12, 12, 12, 12));
         for (JButton b : new JButton[]{btnAdd, btnEdit, btnRole, btnToggle, btnReset, btnRefresh, btnLogRefresh}) {
-            b.setFocusPainted(false);
-            b.setOpaque(true);
-            b.setBorderPainted(false);
-            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            UITheme.styleActionButton(b);
         }
         tblTaiKhoan.setModel(tkModel);
         UITheme.styleTable(tblTaiKhoan);
@@ -113,7 +110,7 @@ public class TaiKhoanPanel extends JPanel {
         pnlAccountTab.setLayout(new java.awt.BorderLayout(10, 10));
 
         pnlTkTop.setOpaque(false);
-        pnlTkTop.setLayout(new java.awt.BorderLayout());
+        pnlTkTop.setLayout(new java.awt.GridLayout(2, 1, 0, 4));
 
         pnlTkSearch.setOpaque(false);
         pnlTkSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
@@ -122,13 +119,13 @@ public class TaiKhoanPanel extends JPanel {
         lblSearch.setText("Tìm kiếm:");
         pnlTkSearch.add(lblSearch);
 
-        txtSearch.setColumns(20);
+        txtSearch.setColumns(26);
         pnlTkSearch.add(txtSearch);
 
-        pnlTkTop.add(pnlTkSearch, java.awt.BorderLayout.WEST);
+        pnlTkTop.add(pnlTkSearch);
 
         pnlTkButtons.setOpaque(false);
-        pnlTkButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 5));
+        pnlTkButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
 
         btnAdd.setBackground(new java.awt.Color(37, 99, 235));
         btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
@@ -196,7 +193,7 @@ public class TaiKhoanPanel extends JPanel {
         });
         pnlTkButtons.add(btnRefresh);
 
-        pnlTkTop.add(pnlTkButtons, java.awt.BorderLayout.EAST);
+        pnlTkTop.add(pnlTkButtons);
 
         pnlAccountTab.add(pnlTkTop, java.awt.BorderLayout.NORTH);
 

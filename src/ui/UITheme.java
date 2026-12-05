@@ -71,12 +71,17 @@ public final class UITheme {
         btn.setFont(FONT_BOLD);
         btn.setForeground(Color.WHITE);
         btn.setBackground(bg);
+        styleActionButton(btn);
+        return btn;
+    }
+
+    /** Chuẩn hóa padding nút tương thích cả FlatLaf lẫn Nimbus (không bị cắt chữ "..."). */
+    public static void styleActionButton(JButton btn) {
         btn.setFocusPainted(false);
         btn.setOpaque(true);
         btn.setBorderPainted(false);
+        btn.setMargin(new Insets(6, 12, 6, 12));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btn.setBorder(new EmptyBorder(8, 14, 8, 14));
-        return btn;
     }
 
     public static void styleTable(JTable table) {

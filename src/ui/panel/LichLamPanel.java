@@ -47,10 +47,7 @@ public class LichLamPanel extends JPanel {
         pnlCard.setBorder(new EmptyBorder(14, 14, 14, 14));
         txtFilterDate.setToolTipText("Định dạng YYYY-MM-DD (để trống nếu xem tất cả ngày)");
         for (JButton b : new JButton[]{btnFilter, btnClearFilter, btnAdd, btnEdit, btnDel, btnApprove, btnReject}) {
-            b.setFocusPainted(false);
-            b.setOpaque(true);
-            b.setBorderPainted(false);
-            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            UITheme.styleActionButton(b);
         }
         reloadFilterCombo();
         tblData.setModel(model);
