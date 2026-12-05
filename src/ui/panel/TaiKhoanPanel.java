@@ -32,118 +32,250 @@ public class TaiKhoanPanel extends JPanel {
     ) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
-    private final JTable tblTaiKhoan = new JTable(tkModel);
 
     private final DefaultTableModel logModel = new DefaultTableModel(
         new String[]{"Mã Log", "Tài khoản", "Hành động", "Chi tiết", "Thời gian"}, 0
     ) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
-    private final JTable tblLog = new JTable(logModel);
 
     public TaiKhoanPanel() {
-        setLayout(new BorderLayout(12, 12));
-        setBackground(UITheme.CONTENT_BG);
+        initComponents();
+        postInit();
+    }
+
+    private void postInit() {
         setBorder(new EmptyBorder(18, 20, 18, 20));
+        pnlAccountTab.setBorder(new EmptyBorder(12, 12, 12, 12));
+        pnlLogTab.setBorder(new EmptyBorder(12, 12, 12, 12));
+        for (JButton b : new JButton[]{btnAdd, btnEdit, btnRole, btnToggle, btnReset, btnRefresh, btnLogRefresh}) {
+            b.setFocusPainted(false);
+            b.setOpaque(true);
+            b.setBorderPainted(false);
+            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        tblTaiKhoan.setModel(tkModel);
+        UITheme.styleTable(tblTaiKhoan);
+        UITheme.attachSearchFilter(tblTaiKhoan, tkModel, txtSearch);
 
-        JLabel lblTitle = new JLabel("Quản lý Tài khoản nhân viên & Phân quyền");
-        lblTitle.setFont(UITheme.FONT_TITLE);
-        add(lblTitle, BorderLayout.NORTH);
+        tblLog.setModel(logModel);
+        UITheme.styleTable(tblLog);
+        UITheme.attachSearchFilter(tblLog, logModel, txtLogSearch);
 
-        JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(UITheme.FONT_BOLD);
-        tabs.addTab("Danh sách Tài khoản", buildAccountTab());
-        tabs.addTab("Nhật ký hoạt động (Audit Log)", buildAuditLogTab());
-        tabs.addChangeListener(e -> {
-            if (tabs.getSelectedIndex() == 1) {
+        tabbedPane.addChangeListener(e -> {
+            if (tabbedPane.getSelectedIndex() == 1) {
                 loadAuditLogs();
             }
         });
-        add(tabs, BorderLayout.CENTER);
-
         loadTaiKhoan();
         loadAuditLogs();
     }
 
-    private JPanel buildAccountTab() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
 
-        JPanel topBar = new JPanel(new BorderLayout(10, 0));
-        topBar.setOpaque(false);
+        lblTitle = new javax.swing.JLabel();
+        tabbedPane = new javax.swing.JTabbedPane();
+        pnlAccountTab = new javax.swing.JPanel();
+        pnlTkTop = new javax.swing.JPanel();
+        pnlTkSearch = new javax.swing.JPanel();
+        lblSearch = new javax.swing.JLabel();
+        txtSearch = new javax.swing.JTextField();
+        pnlTkButtons = new javax.swing.JPanel();
+        btnAdd = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnRole = new javax.swing.JButton();
+        btnToggle = new javax.swing.JButton();
+        btnReset = new javax.swing.JButton();
+        btnRefresh = new javax.swing.JButton();
+        scrollTk = new javax.swing.JScrollPane();
+        tblTaiKhoan = new javax.swing.JTable();
+        pnlLogTab = new javax.swing.JPanel();
+        pnlLogTop = new javax.swing.JPanel();
+        pnlLogSearch = new javax.swing.JPanel();
+        lblLogSearch = new javax.swing.JLabel();
+        txtLogSearch = new javax.swing.JTextField();
+        btnLogRefresh = new javax.swing.JButton();
+        scrollLog = new javax.swing.JScrollPane();
+        tblLog = new javax.swing.JTable();
 
-        JPanel searchBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        searchBox.setOpaque(false);
-        JLabel lblSearch = new JLabel("Tìm kiếm:");
-        lblSearch.setFont(UITheme.FONT_BOLD);
-        JTextField txtSearch = new JTextField(22);
-        txtSearch.setFont(UITheme.FONT_REGULAR);
-        searchBox.add(lblSearch);
-        searchBox.add(txtSearch);
+        setBackground(new java.awt.Color(248, 250, 252));
+        setLayout(new java.awt.BorderLayout(12, 12));
 
-        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        btnBar.setOpaque(false);
-        JButton btnAdd = UITheme.createButton("+ Tạo tài khoản", UITheme.PRIMARY);
-        JButton btnEdit = UITheme.createButton("Cập nhật TK", new Color(14, 116, 144));
-        JButton btnRole = UITheme.createButton("Phân quyền", UITheme.SUCCESS);
-        JButton btnToggle = UITheme.createButton("Khóa / Mở khóa", UITheme.WARNING);
-        JButton btnReset = UITheme.createButton("Đặt lại MK", UITheme.DANGER);
-        JButton btnRefresh = UITheme.createButton("Tải lại", UITheme.MUTED_TEXT);
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTitle.setText("Quản lý Tài khoản nhân viên & Phân quyền");
+        add(lblTitle, java.awt.BorderLayout.NORTH);
 
-        btnAdd.addActionListener(e -> openCreateAccountDialog());
-        btnEdit.addActionListener(e -> openUpdateAccountDialog());
-        btnRole.addActionListener(e -> openChangeRoleDialog());
-        btnToggle.addActionListener(e -> toggleAccountStatus());
-        btnReset.addActionListener(e -> openResetPasswordDialog());
-        btnRefresh.addActionListener(e -> { loadTaiKhoan(); loadAuditLogs(); });
+        tabbedPane.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
 
-        btnBar.add(btnAdd);
-        btnBar.add(btnEdit);
-        btnBar.add(btnRole);
-        btnBar.add(btnToggle);
-        btnBar.add(btnReset);
-        btnBar.add(btnRefresh);
+        pnlAccountTab.setBackground(new java.awt.Color(255, 255, 255));
+        pnlAccountTab.setLayout(new java.awt.BorderLayout(10, 10));
 
-        topBar.add(searchBox, BorderLayout.WEST);
-        topBar.add(btnBar, BorderLayout.EAST);
-        panel.add(topBar, BorderLayout.NORTH);
+        pnlTkTop.setOpaque(false);
+        pnlTkTop.setLayout(new java.awt.BorderLayout());
 
-        UITheme.styleTable(tblTaiKhoan);
-        UITheme.attachSearchFilter(tblTaiKhoan, tkModel, txtSearch);
-        panel.add(new JScrollPane(tblTaiKhoan), BorderLayout.CENTER);
-        return panel;
-    }
+        pnlTkSearch.setOpaque(false);
+        pnlTkSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
-    private JPanel buildAuditLogTab() {
-        JPanel panel = new JPanel(new BorderLayout(10, 10));
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(12, 12, 12, 12));
+        lblSearch.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblSearch.setText("Tìm kiếm:");
+        pnlTkSearch.add(lblSearch);
 
-        JPanel topBar = new JPanel(new BorderLayout(10, 0));
-        topBar.setOpaque(false);
+        txtSearch.setColumns(20);
+        pnlTkSearch.add(txtSearch);
 
-        JPanel searchBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        searchBox.setOpaque(false);
-        JLabel lblSearch = new JLabel("Lọc nhật ký:");
-        lblSearch.setFont(UITheme.FONT_BOLD);
-        JTextField txtLogSearch = new JTextField(24);
-        txtLogSearch.setFont(UITheme.FONT_REGULAR);
-        searchBox.add(lblSearch);
-        searchBox.add(txtLogSearch);
+        pnlTkTop.add(pnlTkSearch, java.awt.BorderLayout.WEST);
 
-        JButton btnRefresh = UITheme.createButton("Làm mới nhật ký", UITheme.PRIMARY);
-        btnRefresh.addActionListener(e -> loadAuditLogs());
+        pnlTkButtons.setOpaque(false);
+        pnlTkButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 6, 5));
 
-        topBar.add(searchBox, BorderLayout.WEST);
-        topBar.add(btnRefresh, BorderLayout.EAST);
-        panel.add(topBar, BorderLayout.NORTH);
+        btnAdd.setBackground(new java.awt.Color(37, 99, 235));
+        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnAdd.setForeground(new java.awt.Color(255, 255, 255));
+        btnAdd.setText("+ Tạo tài khoản");
+        btnAdd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnAdd);
 
-        UITheme.styleTable(tblLog);
-        UITheme.attachSearchFilter(tblLog, logModel, txtLogSearch);
-        panel.add(new JScrollPane(tblLog), BorderLayout.CENTER);
-        return panel;
-    }
+        btnEdit.setBackground(new java.awt.Color(14, 116, 144));
+        btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
+        btnEdit.setText("Cập nhật TK");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnEdit);
+
+        btnRole.setBackground(new java.awt.Color(22, 163, 74));
+        btnRole.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnRole.setForeground(new java.awt.Color(255, 255, 255));
+        btnRole.setText("Phân quyền");
+        btnRole.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRoleActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnRole);
+
+        btnToggle.setBackground(new java.awt.Color(217, 119, 6));
+        btnToggle.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnToggle.setForeground(new java.awt.Color(255, 255, 255));
+        btnToggle.setText("Khóa / Mở khóa");
+        btnToggle.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnToggleActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnToggle);
+
+        btnReset.setBackground(new java.awt.Color(220, 38, 38));
+        btnReset.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnReset.setForeground(new java.awt.Color(255, 255, 255));
+        btnReset.setText("Đặt lại MK");
+        btnReset.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnResetActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnReset);
+
+        btnRefresh.setBackground(new java.awt.Color(100, 116, 139));
+        btnRefresh.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnRefresh.setForeground(new java.awt.Color(255, 255, 255));
+        btnRefresh.setText("Tải lại");
+        btnRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRefreshActionPerformed(evt);
+            }
+        });
+        pnlTkButtons.add(btnRefresh);
+
+        pnlTkTop.add(pnlTkButtons, java.awt.BorderLayout.EAST);
+
+        pnlAccountTab.add(pnlTkTop, java.awt.BorderLayout.NORTH);
+
+        tblTaiKhoan.setRowHeight(30);
+        scrollTk.setViewportView(tblTaiKhoan);
+
+        pnlAccountTab.add(scrollTk, java.awt.BorderLayout.CENTER);
+
+        tabbedPane.addTab("Danh sách Tài khoản", pnlAccountTab);
+
+        pnlLogTab.setBackground(new java.awt.Color(255, 255, 255));
+        pnlLogTab.setLayout(new java.awt.BorderLayout(10, 10));
+
+        pnlLogTop.setOpaque(false);
+        pnlLogTop.setLayout(new java.awt.BorderLayout());
+
+        pnlLogSearch.setOpaque(false);
+        pnlLogSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        lblLogSearch.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblLogSearch.setText("Lọc nhật ký:");
+        pnlLogSearch.add(lblLogSearch);
+
+        txtLogSearch.setColumns(24);
+        pnlLogSearch.add(txtLogSearch);
+
+        pnlLogTop.add(pnlLogSearch, java.awt.BorderLayout.WEST);
+
+        btnLogRefresh.setBackground(new java.awt.Color(37, 99, 235));
+        btnLogRefresh.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnLogRefresh.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogRefresh.setText("Làm mới nhật ký");
+        btnLogRefresh.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogRefreshActionPerformed(evt);
+            }
+        });
+        pnlLogTop.add(btnLogRefresh, java.awt.BorderLayout.EAST);
+
+        pnlLogTab.add(pnlLogTop, java.awt.BorderLayout.NORTH);
+
+        tblLog.setRowHeight(30);
+        scrollLog.setViewportView(tblLog);
+
+        pnlLogTab.add(scrollLog, java.awt.BorderLayout.CENTER);
+
+        tabbedPane.addTab("Nhật ký hoạt động (Audit Log)", pnlLogTab);
+
+        add(tabbedPane, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        openCreateAccountDialog();
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        openUpdateAccountDialog();
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnRoleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRoleActionPerformed
+        openChangeRoleDialog();
+    }//GEN-LAST:event_btnRoleActionPerformed
+
+    private void btnToggleActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnToggleActionPerformed
+        toggleAccountStatus();
+    }//GEN-LAST:event_btnToggleActionPerformed
+
+    private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
+        openResetPasswordDialog();
+    }//GEN-LAST:event_btnResetActionPerformed
+
+    private void btnRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRefreshActionPerformed
+        loadTaiKhoan();
+        loadAuditLogs();
+    }//GEN-LAST:event_btnRefreshActionPerformed
+
+    private void btnLogRefreshActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogRefreshActionPerformed
+        loadAuditLogs();
+    }//GEN-LAST:event_btnLogRefreshActionPerformed
 
     public void loadTaiKhoan() {
         tkModel.setRowCount(0);
@@ -453,4 +585,31 @@ public class TaiKhoanPanel extends JPanel {
         comp.setFont(UITheme.FONT_REGULAR);
         panel.add(comp, g);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnLogRefresh;
+    private javax.swing.JButton btnRefresh;
+    private javax.swing.JButton btnReset;
+    private javax.swing.JButton btnRole;
+    private javax.swing.JButton btnToggle;
+    private javax.swing.JLabel lblLogSearch;
+    private javax.swing.JLabel lblSearch;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlAccountTab;
+    private javax.swing.JPanel pnlLogSearch;
+    private javax.swing.JPanel pnlLogTab;
+    private javax.swing.JPanel pnlLogTop;
+    private javax.swing.JPanel pnlTkButtons;
+    private javax.swing.JPanel pnlTkSearch;
+    private javax.swing.JPanel pnlTkTop;
+    private javax.swing.JScrollPane scrollLog;
+    private javax.swing.JScrollPane scrollTk;
+    private javax.swing.JTabbedPane tabbedPane;
+    private javax.swing.JTable tblLog;
+    private javax.swing.JTable tblTaiKhoan;
+    private javax.swing.JTextField txtLogSearch;
+    private javax.swing.JTextField txtSearch;
+    // End of variables declaration//GEN-END:variables
 }

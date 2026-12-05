@@ -31,91 +31,216 @@ public class LichLamPanel extends JPanel {
     private final NhanVienDAO nhanVienDAO = new NhanVienDAO();
     private final DonHangDAO donHangDAO = new DonHangDAO();
 
-    private final JComboBox<Object> cboFilterNV = new JComboBox<>();
-    private final JTextField txtFilterDate = new JTextField(10);
-
     private final DefaultTableModel model = new DefaultTableModel(
         new String[]{"Mã lịch", "Mã NV", "Nhân viên", "Mã ĐH", "Ngày làm", "Ca làm", "Đổi ca"}, 0
     ) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
-    private final JTable table = new JTable(model);
 
     public LichLamPanel() {
-        setLayout(new BorderLayout(12, 12));
-        setBackground(UITheme.CONTENT_BG);
+        initComponents();
+        postInit();
+    }
+
+    private void postInit() {
         setBorder(new EmptyBorder(18, 20, 18, 20));
-
-        JLabel lblTitle = new JLabel("Quản lý Lịch làm việc & Duyệt đổi ca");
-        lblTitle.setFont(UITheme.FONT_TITLE);
-        add(lblTitle, BorderLayout.NORTH);
-
-        JPanel card = new JPanel(new BorderLayout(10, 10));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(14, 14, 14, 14));
-
-        // Thanh lọc + tìm kiếm realtime + nút nghiệp vụ
-        JPanel topWrapper = new JPanel(new GridLayout(2, 1, 0, 8));
-        topWrapper.setOpaque(false);
-
-        JPanel filterRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        filterRow.setOpaque(false);
-        reloadFilterCombo();
+        pnlCard.setBorder(new EmptyBorder(14, 14, 14, 14));
         txtFilterDate.setToolTipText("Định dạng YYYY-MM-DD (để trống nếu xem tất cả ngày)");
-        JButton btnFilter = UITheme.createButton("Lọc lịch", UITheme.PRIMARY);
-        JButton btnClearFilter = UITheme.createButton("Xem tất cả", UITheme.MUTED_TEXT);
-        JTextField txtSearch = new JTextField(16);
-
-        btnFilter.addActionListener(e -> applyDbFilter());
-        btnClearFilter.addActionListener(e -> {
-            cboFilterNV.setSelectedIndex(0);
-            txtFilterDate.setText("");
-            loadData(null, null);
-        });
-
-        filterRow.add(new JLabel("Nhân viên:"));
-        filterRow.add(cboFilterNV);
-        filterRow.add(new JLabel("Ngày (YYYY-MM-DD):"));
-        filterRow.add(txtFilterDate);
-        filterRow.add(btnFilter);
-        filterRow.add(btnClearFilter);
-        filterRow.add(new JLabel("  Tìm nhanh:"));
-        filterRow.add(txtSearch);
-
-        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        btnRow.setOpaque(false);
-        JButton btnAdd = UITheme.createButton("+ Thêm lịch", UITheme.PRIMARY);
-        JButton btnEdit = UITheme.createButton("Sửa lịch", UITheme.SUCCESS);
-        JButton btnDel = UITheme.createButton("Xóa lịch", UITheme.DANGER);
-        JButton btnApprove = UITheme.createButton("Duyệt đổi ca", new Color(14, 116, 144));
-        JButton btnReject = UITheme.createButton("Từ chối đổi ca", UITheme.WARNING);
-
-        btnAdd.addActionListener(e -> openLichLamDialog(null));
-        btnEdit.addActionListener(e -> {
-            LichLam ll = getSelectedLichLam();
-            if (ll != null) openLichLamDialog(ll);
-        });
-        btnDel.addActionListener(e -> deleteSelectedLichLam());
-        btnApprove.addActionListener(e -> processDoiCa("Đã duyệt"));
-        btnReject.addActionListener(e -> processDoiCa("Từ chối"));
-
-        btnRow.add(btnAdd);
-        btnRow.add(btnEdit);
-        btnRow.add(btnDel);
-        btnRow.add(btnApprove);
-        btnRow.add(btnReject);
-
-        topWrapper.add(filterRow);
-        topWrapper.add(btnRow);
-        card.add(topWrapper, BorderLayout.NORTH);
-
-        UITheme.styleTable(table);
-        UITheme.attachSearchFilter(table, model, txtSearch);
-        card.add(new JScrollPane(table), BorderLayout.CENTER);
-
-        add(card, BorderLayout.CENTER);
+        for (JButton b : new JButton[]{btnFilter, btnClearFilter, btnAdd, btnEdit, btnDel, btnApprove, btnReject}) {
+            b.setFocusPainted(false);
+            b.setOpaque(true);
+            b.setBorderPainted(false);
+            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        }
+        reloadFilterCombo();
+        tblData.setModel(model);
+        UITheme.styleTable(tblData);
+        UITheme.attachSearchFilter(tblData, model, txtSearch);
         loadData(null, null);
     }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTitle = new javax.swing.JLabel();
+        pnlCard = new javax.swing.JPanel();
+        pnlTopWrapper = new javax.swing.JPanel();
+        pnlFilterRow = new javax.swing.JPanel();
+        lblNV = new javax.swing.JLabel();
+        cboFilterNV = new javax.swing.JComboBox<>();
+        lblDate = new javax.swing.JLabel();
+        txtFilterDate = new javax.swing.JTextField();
+        btnFilter = new javax.swing.JButton();
+        btnClearFilter = new javax.swing.JButton();
+        lblQuick = new javax.swing.JLabel();
+        txtSearch = new javax.swing.JTextField();
+        pnlBtnRow = new javax.swing.JPanel();
+        btnAdd = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnDel = new javax.swing.JButton();
+        btnApprove = new javax.swing.JButton();
+        btnReject = new javax.swing.JButton();
+        scrollPane = new javax.swing.JScrollPane();
+        tblData = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(248, 250, 252));
+        setLayout(new java.awt.BorderLayout(12, 12));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblTitle.setText("Quản lý Lịch làm việc & Duyệt đổi ca");
+        add(lblTitle, java.awt.BorderLayout.NORTH);
+
+        pnlCard.setBackground(new java.awt.Color(255, 255, 255));
+        pnlCard.setLayout(new java.awt.BorderLayout(10, 10));
+
+        pnlTopWrapper.setOpaque(false);
+        pnlTopWrapper.setLayout(new java.awt.GridLayout(2, 1, 0, 8));
+
+        pnlFilterRow.setOpaque(false);
+        pnlFilterRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 5));
+
+        lblNV.setText("Nhân viên:");
+        pnlFilterRow.add(lblNV);
+
+        pnlFilterRow.add(cboFilterNV);
+
+        lblDate.setText("Ngày (YYYY-MM-DD):");
+        pnlFilterRow.add(lblDate);
+
+        txtFilterDate.setColumns(10);
+        pnlFilterRow.add(txtFilterDate);
+
+        btnFilter.setBackground(new java.awt.Color(37, 99, 235));
+        btnFilter.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnFilter.setForeground(new java.awt.Color(255, 255, 255));
+        btnFilter.setText("Lọc lịch");
+        btnFilter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnFilterActionPerformed(evt);
+            }
+        });
+        pnlFilterRow.add(btnFilter);
+
+        btnClearFilter.setBackground(new java.awt.Color(100, 116, 139));
+        btnClearFilter.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnClearFilter.setForeground(new java.awt.Color(255, 255, 255));
+        btnClearFilter.setText("Xem tất cả");
+        btnClearFilter.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnClearFilterActionPerformed(evt);
+            }
+        });
+        pnlFilterRow.add(btnClearFilter);
+
+        lblQuick.setText("  Tìm nhanh:");
+        pnlFilterRow.add(lblQuick);
+
+        txtSearch.setColumns(14);
+        pnlFilterRow.add(txtSearch);
+
+        pnlTopWrapper.add(pnlFilterRow);
+
+        pnlBtnRow.setOpaque(false);
+        pnlBtnRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
+
+        btnAdd.setBackground(new java.awt.Color(37, 99, 235));
+        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnAdd.setForeground(new java.awt.Color(255, 255, 255));
+        btnAdd.setText("+ Thêm lịch");
+        btnAdd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddActionPerformed(evt);
+            }
+        });
+        pnlBtnRow.add(btnAdd);
+
+        btnEdit.setBackground(new java.awt.Color(22, 163, 74));
+        btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
+        btnEdit.setText("Sửa lịch");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditActionPerformed(evt);
+            }
+        });
+        pnlBtnRow.add(btnEdit);
+
+        btnDel.setBackground(new java.awt.Color(220, 38, 38));
+        btnDel.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnDel.setForeground(new java.awt.Color(255, 255, 255));
+        btnDel.setText("Xóa lịch");
+        btnDel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDelActionPerformed(evt);
+            }
+        });
+        pnlBtnRow.add(btnDel);
+
+        btnApprove.setBackground(new java.awt.Color(14, 116, 144));
+        btnApprove.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnApprove.setForeground(new java.awt.Color(255, 255, 255));
+        btnApprove.setText("Duyệt đổi ca");
+        btnApprove.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnApproveActionPerformed(evt);
+            }
+        });
+        pnlBtnRow.add(btnApprove);
+
+        btnReject.setBackground(new java.awt.Color(217, 119, 6));
+        btnReject.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnReject.setForeground(new java.awt.Color(255, 255, 255));
+        btnReject.setText("Từ chối đổi ca");
+        btnReject.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnRejectActionPerformed(evt);
+            }
+        });
+        pnlBtnRow.add(btnReject);
+
+        pnlTopWrapper.add(pnlBtnRow);
+
+        pnlCard.add(pnlTopWrapper, java.awt.BorderLayout.NORTH);
+
+        tblData.setRowHeight(30);
+        scrollPane.setViewportView(tblData);
+
+        pnlCard.add(scrollPane, java.awt.BorderLayout.CENTER);
+
+        add(pnlCard, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilterActionPerformed
+        applyDbFilter();
+    }//GEN-LAST:event_btnFilterActionPerformed
+
+    private void btnClearFilterActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearFilterActionPerformed
+        cboFilterNV.setSelectedIndex(0);
+        txtFilterDate.setText("");
+        loadData(null, null);
+    }//GEN-LAST:event_btnClearFilterActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        openLichLamDialog(null);
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        LichLam ll = getSelectedLichLam();
+        if (ll != null) openLichLamDialog(ll);
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnDelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDelActionPerformed
+        deleteSelectedLichLam();
+    }//GEN-LAST:event_btnDelActionPerformed
+
+    private void btnApproveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnApproveActionPerformed
+        processDoiCa("Đã duyệt");
+    }//GEN-LAST:event_btnApproveActionPerformed
+
+    private void btnRejectActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejectActionPerformed
+        processDoiCa("Từ chối");
+    }//GEN-LAST:event_btnRejectActionPerformed
 
     private void reloadFilterCombo() {
         cboFilterNV.removeAllItems();
@@ -155,12 +280,12 @@ public class LichLamPanel extends JPanel {
     }
 
     private LichLam getSelectedLichLam() {
-        int vr = table.getSelectedRow();
+        int vr = tblData.getSelectedRow();
         if (vr < 0) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một lịch làm trong bảng.", "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
             return null;
         }
-        String maLich = (String) model.getValueAt(table.convertRowIndexToModel(vr), 0);
+        String maLich = (String) model.getValueAt(tblData.convertRowIndexToModel(vr), 0);
         return lichLamDAO.getAll().stream()
             .filter(l -> l.getMaLich().equalsIgnoreCase(maLich))
             .findFirst().orElse(null);
@@ -276,4 +401,27 @@ public class LichLamPanel extends JPanel {
         comp.setFont(UITheme.FONT_REGULAR);
         panel.add(comp, g);
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnApprove;
+    private javax.swing.JButton btnClearFilter;
+    private javax.swing.JButton btnDel;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnFilter;
+    private javax.swing.JButton btnReject;
+    private javax.swing.JComboBox<Object> cboFilterNV;
+    private javax.swing.JLabel lblDate;
+    private javax.swing.JLabel lblNV;
+    private javax.swing.JLabel lblQuick;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlBtnRow;
+    private javax.swing.JPanel pnlCard;
+    private javax.swing.JPanel pnlFilterRow;
+    private javax.swing.JPanel pnlTopWrapper;
+    private javax.swing.JScrollPane scrollPane;
+    private javax.swing.JTable tblData;
+    private javax.swing.JTextField txtFilterDate;
+    private javax.swing.JTextField txtSearch;
+    // End of variables declaration//GEN-END:variables
 }
