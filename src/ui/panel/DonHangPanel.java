@@ -38,74 +38,184 @@ public class DonHangPanel extends JPanel {
     ) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
-    private final JTable table = new JTable(model);
 
     public DonHangPanel() {
-        setLayout(new BorderLayout(12, 12));
-        setBackground(UITheme.CONTENT_BG);
+        initComponents();
+        postInit();
+    }
+
+    private void postInit() {
         setBorder(new EmptyBorder(18, 20, 18, 20));
-
-        JLabel lblTitle = new JLabel("Quản lý Đơn hàng dịch vụ");
-        lblTitle.setFont(UITheme.FONT_TITLE);
-        add(lblTitle, BorderLayout.NORTH);
-
-        JPanel card = new JPanel(new BorderLayout(10, 10));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(14, 14, 14, 14));
-
-        JPanel topBar = new JPanel(new BorderLayout(10, 0));
-        topBar.setOpaque(false);
-
-        JPanel searchBox = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        searchBox.setOpaque(false);
-        JLabel lblSearch = new JLabel("Tìm đơn hàng:");
-        lblSearch.setFont(UITheme.FONT_BOLD);
-        JTextField txtSearch = new JTextField(22);
-        txtSearch.setFont(UITheme.FONT_REGULAR);
-        searchBox.add(lblSearch);
-        searchBox.add(txtSearch);
-
-        JPanel btnBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        btnBar.setOpaque(false);
-        JButton btnAdd = UITheme.createButton("+ Tạo đơn", UITheme.PRIMARY);
-        JButton btnDetail = UITheme.createButton("Xem chi tiết", new Color(14, 116, 144));
-        JButton btnEdit = UITheme.createButton("Sửa đơn", UITheme.SUCCESS);
-        JButton btnCancel = UITheme.createButton("Hủy đơn", UITheme.DANGER);
-        JButton btnReload = UITheme.createButton("Tải lại", UITheme.MUTED_TEXT);
-
-        btnAdd.addActionListener(e -> openDonHangDialog(null));
-        btnDetail.addActionListener(e -> openDetailDialog());
-        btnEdit.addActionListener(e -> {
-            DonHang dh = getSelectedDonHang();
-            if (dh == null) return;
-            if ("Đã hoàn tất".equalsIgnoreCase(dh.getTrangThai())) {
-                JOptionPane.showMessageDialog(this,
-                    "Không thể sửa đơn hàng '" + dh.getMaDH() + "' vì đơn đã ở trạng thái 'Đã hoàn tất'.",
-                    "Không được phép sửa", JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            openDonHangDialog(dh);
-        });
-        btnCancel.addActionListener(e -> cancelSelectedDonHang());
-        btnReload.addActionListener(e -> loadData());
-
-        btnBar.add(btnAdd);
-        btnBar.add(btnDetail);
-        btnBar.add(btnEdit);
-        btnBar.add(btnCancel);
-        btnBar.add(btnReload);
-
-        topBar.add(searchBox, BorderLayout.WEST);
-        topBar.add(btnBar, BorderLayout.EAST);
-        card.add(topBar, BorderLayout.NORTH);
-
-        UITheme.styleTable(table);
-        UITheme.attachSearchFilter(table, model, txtSearch);
-        card.add(new JScrollPane(table), BorderLayout.CENTER);
-
-        add(card, BorderLayout.CENTER);
+        pnlCard.setBorder(new EmptyBorder(14, 14, 14, 14));
+        for (JButton b : new JButton[]{btnAdd, btnDetail, btnEdit, btnCancel, btnReload}) {
+            b.setFocusPainted(false); b.setOpaque(true); b.setBorderPainted(false);
+            b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            b.setBorder(new EmptyBorder(8, 14, 8, 14));
+        }
+        tblData.setModel(model);
+        UITheme.styleTable(tblData);
+        UITheme.attachSearchFilter(tblData, model, txtSearch);
         loadData();
     }
+
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        lblTitle = new javax.swing.JLabel();
+        pnlCard = new javax.swing.JPanel();
+        pnlTop = new javax.swing.JPanel();
+        pnlSearch = new javax.swing.JPanel();
+        lblSearch = new javax.swing.JLabel();
+        txtSearch = new javax.swing.JTextField();
+        pnlButtons = new javax.swing.JPanel();
+        btnAdd = new javax.swing.JButton();
+        btnDetail = new javax.swing.JButton();
+        btnEdit = new javax.swing.JButton();
+        btnCancel = new javax.swing.JButton();
+        btnReload = new javax.swing.JButton();
+        scrollPane = new javax.swing.JScrollPane();
+        tblData = new javax.swing.JTable();
+
+        setBackground(new java.awt.Color(248, 250, 252));
+        setLayout(new java.awt.BorderLayout(12, 12));
+
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 20));
+        lblTitle.setText("Quản lý Đơn hàng dịch vụ");
+        add(lblTitle, java.awt.BorderLayout.NORTH);
+
+        pnlCard.setBackground(new java.awt.Color(255, 255, 255));
+        pnlCard.setLayout(new java.awt.BorderLayout(10, 10));
+
+        pnlTop.setOpaque(false);
+        pnlTop.setLayout(new java.awt.BorderLayout());
+
+        pnlSearch.setOpaque(false);
+        pnlSearch.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
+
+        lblSearch.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        lblSearch.setText("Tìm đơn hàng:");
+        pnlSearch.add(lblSearch);
+
+        txtSearch.setColumns(22);
+        pnlSearch.add(txtSearch);
+
+        pnlTop.add(pnlSearch, java.awt.BorderLayout.WEST);
+
+        pnlButtons.setOpaque(false);
+        pnlButtons.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
+
+        btnAdd.setBackground(new java.awt.Color(37, 99, 235));
+        btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnAdd.setForeground(new java.awt.Color(255, 255, 255));
+        btnAdd.setText("+ Tạo đơn");
+        btnAdd.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAddActionPerformed(evt);
+            }
+        });
+        pnlButtons.add(btnAdd);
+
+        btnDetail.setBackground(new java.awt.Color(14, 116, 144));
+        btnDetail.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnDetail.setForeground(new java.awt.Color(255, 255, 255));
+        btnDetail.setText("Xem chi tiết");
+        btnDetail.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnDetailActionPerformed(evt);
+            }
+        });
+        pnlButtons.add(btnDetail);
+
+        btnEdit.setBackground(new java.awt.Color(22, 163, 74));
+        btnEdit.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnEdit.setForeground(new java.awt.Color(255, 255, 255));
+        btnEdit.setText("Sửa đơn");
+        btnEdit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnEditActionPerformed(evt);
+            }
+        });
+        pnlButtons.add(btnEdit);
+
+        btnCancel.setBackground(new java.awt.Color(220, 38, 38));
+        btnCancel.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnCancel.setForeground(new java.awt.Color(255, 255, 255));
+        btnCancel.setText("Hủy đơn");
+        btnCancel.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelActionPerformed(evt);
+            }
+        });
+        pnlButtons.add(btnCancel);
+
+        btnReload.setBackground(new java.awt.Color(100, 116, 139));
+        btnReload.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnReload.setForeground(new java.awt.Color(255, 255, 255));
+        btnReload.setText("Tải lại");
+        btnReload.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnReloadActionPerformed(evt);
+            }
+        });
+        pnlButtons.add(btnReload);
+
+        pnlTop.add(pnlButtons, java.awt.BorderLayout.EAST);
+
+        pnlCard.add(pnlTop, java.awt.BorderLayout.NORTH);
+
+        tblData.setRowHeight(30);
+        scrollPane.setViewportView(tblData);
+
+        pnlCard.add(scrollPane, java.awt.BorderLayout.CENTER);
+
+        add(pnlCard, java.awt.BorderLayout.CENTER);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+        openDonHangDialog(null);
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnDetailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDetailActionPerformed
+        openDetailDialog();
+    }//GEN-LAST:event_btnDetailActionPerformed
+
+    private void btnEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditActionPerformed
+        DonHang dh = getSelectedDonHang();
+        if (dh == null) return;
+        if ("Đã hoàn tất".equalsIgnoreCase(dh.getTrangThai())) {
+            JOptionPane.showMessageDialog(this,
+                "Không thể sửa đơn hàng '" + dh.getMaDH() + "' vì đơn đã ở trạng thái 'Đã hoàn tất'.",
+                "Không được phép sửa", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        openDonHangDialog(dh);
+    }//GEN-LAST:event_btnEditActionPerformed
+
+    private void btnCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelActionPerformed
+        cancelSelectedDonHang();
+    }//GEN-LAST:event_btnCancelActionPerformed
+
+    private void btnReloadActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnReloadActionPerformed
+        loadData();
+    }//GEN-LAST:event_btnReloadActionPerformed
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAdd;
+    private javax.swing.JButton btnCancel;
+    private javax.swing.JButton btnDetail;
+    private javax.swing.JButton btnEdit;
+    private javax.swing.JButton btnReload;
+    private javax.swing.JLabel lblSearch;
+    private javax.swing.JLabel lblTitle;
+    private javax.swing.JPanel pnlButtons;
+    private javax.swing.JPanel pnlCard;
+    private javax.swing.JPanel pnlSearch;
+    private javax.swing.JPanel pnlTop;
+    private javax.swing.JScrollPane scrollPane;
+    private javax.swing.JTable tblData;
+    private javax.swing.JTextField txtSearch;
+    // End of variables declaration//GEN-END:variables
 
     public void loadData() {
         model.setRowCount(0);
@@ -124,12 +234,12 @@ public class DonHangPanel extends JPanel {
     }
 
     private DonHang getSelectedDonHang() {
-        int vr = table.getSelectedRow();
+        int vr = tblData.getSelectedRow();
         if (vr < 0) {
             JOptionPane.showMessageDialog(this, "Vui lòng chọn một đơn hàng trong bảng.", "Chưa chọn dòng", JOptionPane.WARNING_MESSAGE);
             return null;
         }
-        String maDH = (String) model.getValueAt(table.convertRowIndexToModel(vr), 0);
+        String maDH = (String) model.getValueAt(tblData.convertRowIndexToModel(vr), 0);
         return donHangDAO.getById(maDH);
     }
 

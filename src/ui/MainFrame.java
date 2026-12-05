@@ -17,10 +17,9 @@ import java.awt.*;
 import java.util.*;
 
 /**
- * Cửa sổ chính của hệ thống Quản lý Studio:
- * Sidebar phân quyền RBAC bên trái + CardLayout 06 phân hệ bên phải + nút Đăng xuất.
+ * Cửa sổ chính của hệ thống Quản lý Studio (hỗ trợ NetBeans GUI Builder Design tab).
  */
-public class MainFrame extends JFrame {
+public class MainFrame extends javax.swing.JFrame {
 
     public static final String MOD_TAI_KHOAN  = "Quản lý Tài khoản";
     public static final String MOD_NHAN_VIEN  = "Quản lý Nhân viên";
@@ -44,68 +43,41 @@ public class MainFrame extends JFrame {
         RBAC.put("Kế toán",     new LinkedHashSet<>(Arrays.asList(MOD_DON_HANG, MOD_DICH_VU)));
     }
 
-    private final CardLayout cardLayout = new CardLayout();
-    private final JPanel cardPanel = new JPanel(cardLayout);
     private final Map<String, JButton> navButtons = new LinkedHashMap<>();
     private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     public MainFrame() {
-        super("Hệ thống Quản lý Studio chụp ảnh — Aura Media Studio");
-        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        initComponents();
+        postInit();
+    }
+
+    private void postInit() {
         setSize(1240, 740);
         setMinimumSize(new Dimension(1024, 640));
         setLocationRelativeTo(null);
 
+        pnlUserBox.setBorder(new EmptyBorder(18, 16, 18, 16));
+        pnlNavList.setBorder(new EmptyBorder(14, 10, 14, 10));
+        pnlFooter.setBorder(new EmptyBorder(12, 12, 16, 12));
+        btnLogout.setFocusPainted(false);
+        btnLogout.setOpaque(true);
+        btnLogout.setBorderPainted(false);
+        btnLogout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnLogout.setBorder(new EmptyBorder(8, 14, 8, 14));
+
         TaiKhoan currentUser = SessionManager.getCurrentUser();
         String role = currentUser != null ? currentUser.getVaiTro() : "QL Studio";
-        Set<String> allowedModules = getAllowedModules(role);
-
-        JPanel root = new JPanel(new BorderLayout());
-        root.setBackground(UITheme.CONTENT_BG);
-
-        // ===== SIDEBAR BÊN TRÁI =====
-        JPanel sidebar = new JPanel(new BorderLayout());
-        sidebar.setPreferredSize(new Dimension(255, 0));
-        sidebar.setBackground(UITheme.SIDEBAR_BG);
-
-        // Header thông tin thương hiệu & người dùng
-        JPanel userBox = new JPanel();
-        userBox.setLayout(new BoxLayout(userBox, BoxLayout.Y_AXIS));
-        userBox.setBackground(new Color(15, 23, 42));
-        userBox.setBorder(new EmptyBorder(18, 16, 18, 16));
-
-        JLabel lblApp = new JLabel("AURA MEDIA STUDIO");
-        lblApp.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        lblApp.setForeground(Color.WHITE);
-
         String fullName = currentUser != null ? currentUser.getHoTenNV() : "Quản trị viên";
-        JLabel lblName = new JLabel(fullName);
-        lblName.setFont(UITheme.FONT_BOLD);
-        lblName.setForeground(new Color(226, 232, 240));
-        lblName.setBorder(new EmptyBorder(8, 0, 2, 0));
-
         String modeText = DBConnection.isDemoMode() ? "Chế độ Demo" : "SQL Server";
-        JLabel lblRole = new JLabel("Vai trò: " + role + "  •  " + modeText);
-        lblRole.setFont(UITheme.FONT_SMALL);
-        lblRole.setForeground(new Color(148, 163, 184));
+        lblName.setText(fullName);
+        lblRole.setText("Vai trò: " + role + "  •  " + modeText);
 
-        userBox.add(lblApp);
-        userBox.add(lblName);
-        userBox.add(lblRole);
-        sidebar.add(userBox, BorderLayout.NORTH);
-
-        // Danh sách nút phân hệ (ẩn/hiện theo RBAC)
-        JPanel navList = new JPanel();
-        navList.setLayout(new BoxLayout(navList, BoxLayout.Y_AXIS));
-        navList.setBackground(UITheme.SIDEBAR_BG);
-        navList.setBorder(new EmptyBorder(14, 10, 14, 10));
-
+        Set<String> allowedModules = getAllowedModules(role);
         String firstAllowed = null;
         for (String mod : ALL_MODULES) {
             cardPanel.add(createModulePanel(mod), mod);
-
             if (!allowedModules.contains(mod)) {
-                continue; // Ẩn hẳn phân hệ không thuộc quyền vai trò
+                continue;
             }
             if (firstAllowed == null) {
                 firstAllowed = mod;
@@ -113,36 +85,89 @@ public class MainFrame extends JFrame {
             JButton btn = createSidebarButton(mod);
             btn.addActionListener(e -> switchModule(mod));
             navButtons.put(mod, btn);
-            navList.add(btn);
-            navList.add(Box.createVerticalStrut(6));
+            pnlNavList.add(btn);
+            pnlNavList.add(Box.createVerticalStrut(6));
         }
-        sidebar.add(navList, BorderLayout.CENTER);
-
-        // Nút Đăng xuất ở chân Sidebar
-        JPanel footer = new JPanel(new BorderLayout());
-        footer.setBackground(UITheme.SIDEBAR_BG);
-        footer.setBorder(new EmptyBorder(12, 12, 16, 12));
-        JButton btnLogout = UITheme.createButton("Đăng xuất", UITheme.DANGER);
-        btnLogout.addActionListener(e -> performLogout());
-        footer.add(btnLogout, BorderLayout.CENTER);
-        sidebar.add(footer, BorderLayout.SOUTH);
-
-        root.add(sidebar, BorderLayout.WEST);
-
-        // ===== KHU VỰC NỘI DUNG BÊN PHẢI (CardLayout) =====
-        cardPanel.setBackground(UITheme.CONTENT_BG);
-        root.add(cardPanel, BorderLayout.CENTER);
-
-        setContentPane(root);
-
         if (firstAllowed != null) {
             switchModule(firstAllowed);
         }
     }
 
-    /**
-     * Cho phép Giai đoạn 4 nạp trực tiếp các Panel nghiệp vụ thật vào CardLayout.
-     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+
+        pnlSidebar = new javax.swing.JPanel();
+        pnlUserBox = new javax.swing.JPanel();
+        lblApp = new javax.swing.JLabel();
+        lblName = new javax.swing.JLabel();
+        lblRole = new javax.swing.JLabel();
+        pnlNavList = new javax.swing.JPanel();
+        pnlFooter = new javax.swing.JPanel();
+        btnLogout = new javax.swing.JButton();
+        cardPanel = new javax.swing.JPanel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setTitle("Hệ thống Quản lý Studio chụp ảnh — Aura Media Studio");
+
+        pnlSidebar.setBackground(new java.awt.Color(30, 41, 59));
+        pnlSidebar.setPreferredSize(new java.awt.Dimension(255, 720));
+        pnlSidebar.setLayout(new java.awt.BorderLayout());
+
+        pnlUserBox.setBackground(new java.awt.Color(15, 23, 42));
+        pnlUserBox.setLayout(new java.awt.GridLayout(3, 1, 0, 4));
+
+        lblApp.setFont(new java.awt.Font("Segoe UI", 1, 16));
+        lblApp.setForeground(new java.awt.Color(255, 255, 255));
+        lblApp.setText("AURA MEDIA STUDIO");
+        pnlUserBox.add(lblApp);
+
+        lblName.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        lblName.setForeground(new java.awt.Color(226, 232, 240));
+        lblName.setText("Nguyễn Hoàng Nam");
+        pnlUserBox.add(lblName);
+
+        lblRole.setFont(new java.awt.Font("Segoe UI", 0, 12));
+        lblRole.setForeground(new java.awt.Color(148, 163, 184));
+        lblRole.setText("Vai trò: QL Studio");
+        pnlUserBox.add(lblRole);
+
+        pnlSidebar.add(pnlUserBox, java.awt.BorderLayout.NORTH);
+
+        pnlNavList.setBackground(new java.awt.Color(30, 41, 59));
+        pnlNavList.setLayout(new javax.swing.BoxLayout(pnlNavList, javax.swing.BoxLayout.Y_AXIS));
+        pnlSidebar.add(pnlNavList, java.awt.BorderLayout.CENTER);
+
+        pnlFooter.setBackground(new java.awt.Color(30, 41, 59));
+        pnlFooter.setLayout(new java.awt.BorderLayout());
+
+        btnLogout.setBackground(new java.awt.Color(220, 38, 38));
+        btnLogout.setFont(new java.awt.Font("Segoe UI", 1, 13));
+        btnLogout.setForeground(new java.awt.Color(255, 255, 255));
+        btnLogout.setText("Đăng xuất");
+        btnLogout.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnLogoutActionPerformed(evt);
+            }
+        });
+        pnlFooter.add(btnLogout, java.awt.BorderLayout.CENTER);
+
+        pnlSidebar.add(pnlFooter, java.awt.BorderLayout.SOUTH);
+
+        getContentPane().add(pnlSidebar, java.awt.BorderLayout.WEST);
+
+        cardPanel.setBackground(new java.awt.Color(248, 250, 252));
+        cardPanel.setLayout(new java.awt.CardLayout());
+        getContentPane().add(cardPanel, java.awt.BorderLayout.CENTER);
+
+        pack();
+        setLocationRelativeTo(null);
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void btnLogoutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogoutActionPerformed
+        performLogout();
+    }//GEN-LAST:event_btnLogoutActionPerformed
+
     public void registerModulePanel(String moduleKey, JPanel panel) {
         cardPanel.add(panel, moduleKey);
         cardPanel.revalidate();
@@ -154,7 +179,7 @@ public class MainFrame extends JFrame {
     }
 
     private void switchModule(String mod) {
-        cardLayout.show(cardPanel, mod);
+        ((CardLayout) cardPanel.getLayout()).show(cardPanel, mod);
         for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
             boolean active = entry.getKey().equals(mod);
             entry.getValue().setBackground(active ? UITheme.SIDEBAR_ACTIVE : UITheme.SIDEBAR_BG);
@@ -204,4 +229,16 @@ public class MainFrame extends JFrame {
         dispose();
         SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
     }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnLogout;
+    private javax.swing.JPanel cardPanel;
+    private javax.swing.JLabel lblApp;
+    private javax.swing.JLabel lblName;
+    private javax.swing.JLabel lblRole;
+    private javax.swing.JPanel pnlFooter;
+    private javax.swing.JPanel pnlNavList;
+    private javax.swing.JPanel pnlSidebar;
+    private javax.swing.JPanel pnlUserBox;
+    // End of variables declaration//GEN-END:variables
 }
