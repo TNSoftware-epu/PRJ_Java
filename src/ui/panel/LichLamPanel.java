@@ -95,17 +95,17 @@ public class LichLamPanel extends JPanel {
         pnlTopWrapper.setLayout(new java.awt.GridLayout(2, 1, 0, 8));
 
         pnlFilterRow.setOpaque(false);
-        pnlFilterRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 5));
+        pnlFilterRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 5, 4));
 
         lblNV.setText("Nhân viên:");
         pnlFilterRow.add(lblNV);
 
         pnlFilterRow.add(cboFilterNV);
 
-        lblDate.setText("Ngày (YYYY-MM-DD):");
+        lblDate.setText("Ngày:");
         pnlFilterRow.add(lblDate);
 
-        txtFilterDate.setColumns(10);
+        txtFilterDate.setColumns(9);
         pnlFilterRow.add(txtFilterDate);
 
         btnFilter.setBackground(new java.awt.Color(37, 99, 235));
@@ -130,16 +130,16 @@ public class LichLamPanel extends JPanel {
         });
         pnlFilterRow.add(btnClearFilter);
 
-        lblQuick.setText("  Tìm nhanh:");
+        lblQuick.setText("Tìm nhanh:");
         pnlFilterRow.add(lblQuick);
 
-        txtSearch.setColumns(14);
+        txtSearch.setColumns(11);
         pnlFilterRow.add(txtSearch);
 
         pnlTopWrapper.add(pnlFilterRow);
 
         pnlBtnRow.setOpaque(false);
-        pnlBtnRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 5));
+        pnlBtnRow.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 4));
 
         btnAdd.setBackground(new java.awt.Color(37, 99, 235));
         btnAdd.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
