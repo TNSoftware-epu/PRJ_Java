@@ -37,7 +37,7 @@ public class NhanVienPanel extends JPanel {
     private final BienBanDAO bienBanDAO = new BienBanDAO();
 
     private final DefaultTableModel nvModel = new DefaultTableModel(
-        new String[]{"Mã NV", "Họ tên", "Chức vụ", "SĐT", "Ngày công", "Trạng thái"}, 0
+        new String[]{"Mã NV", "Họ tên", "CCCD", "Chức vụ", "SĐT", "Ngày công", "Trạng thái"}, 0
     ) {
         @Override public boolean isCellEditable(int r, int c) { return false; }
     };
@@ -392,7 +392,7 @@ public class NhanVienPanel extends JPanel {
     public void refreshAll() {
         nvModel.setRowCount(0);
         for (NhanVien nv : nhanVienDAO.getAll()) {
-            nvModel.addRow(new Object[]{nv.getMaNV(), nv.getHoTen(), nv.getChucVu(), nv.getSdt(), nv.getNgayCong(), nv.getTrangThai()});
+            nvModel.addRow(new Object[]{nv.getMaNV(), nv.getHoTen(), nv.getCccd(), nv.getChucVu(), nv.getSdt(), nv.getNgayCong(), nv.getTrangThai()});
         }
         bbModel.setRowCount(0);
         for (BienBan bb : bienBanDAO.getAll()) {
@@ -427,12 +427,12 @@ public class NhanVienPanel extends JPanel {
         List<BienBan> bbList = bienBanDAO.getAll();
         try (BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(file), StandardCharsets.UTF_8))) {
             bw.write('\uFEFF'); // UTF-8 BOM cho Excel
-            bw.write("MaNV,HoTen,ChucVu,SDT,NgayCong,TrangThai,SoBienBan,TongBoiThuong\n");
+            bw.write("MaNV,HoTen,CCCD,ChucVu,SDT,NgayCong,TrangThai,SoBienBan,TongBoiThuong\n");
             for (NhanVien nv : nvList) {
                 long soBB = bbList.stream().filter(b -> b.getMaNV().equalsIgnoreCase(nv.getMaNV())).count();
                 long tongBT = bbList.stream().filter(b -> b.getMaNV().equalsIgnoreCase(nv.getMaNV())).mapToLong(BienBan::getChiPhiBoiThuong).sum();
-                bw.write(String.format("\"%s\",\"%s\",\"%s\",\"%s\",%d,\"%s\",%d,%d\n",
-                    nv.getMaNV(), nv.getHoTen(), nv.getChucVu(), nv.getSdt(),
+                bw.write(String.format("\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",%d,\"%s\",%d,%d\n",
+                    nv.getMaNV(), nv.getHoTen(), nv.getCccd(), nv.getChucVu(), nv.getSdt(),
                     nv.getNgayCong(), nv.getTrangThai(), soBB, tongBT));
             }
             JOptionPane.showMessageDialog(this, "Đã xuất báo cáo thống kê nhân viên thành công:\n" + file.getAbsolutePath(),
@@ -454,8 +454,9 @@ public class NhanVienPanel extends JPanel {
             (String) nvModel.getValueAt(r, 1),
             (String) nvModel.getValueAt(r, 2),
             (String) nvModel.getValueAt(r, 3),
-            (Integer) nvModel.getValueAt(r, 4),
-            (String) nvModel.getValueAt(r, 5)
+            (String) nvModel.getValueAt(r, 4),
+            (Integer) nvModel.getValueAt(r, 5),
+            (String) nvModel.getValueAt(r, 6)
         );
     }
 
@@ -465,9 +466,10 @@ public class NhanVienPanel extends JPanel {
         JDialog dlg = new JDialog(owner, isNew ? "Thêm nhân viên mới" : "Cập nhật thông tin nhân viên", Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMa = new JTextField(isNew ? "NV0" + (nvModel.getRowCount() + 1) : editing.getMaNV(), 20);
+        JTextField txtMa = new JTextField(isNew ? UITheme.nextCode("NV", nvModel, 0) : editing.getMaNV(), 20);
         txtMa.setEditable(isNew);
         JTextField txtTen = new JTextField(isNew ? "" : editing.getHoTen(), 20);
+        JTextField txtCccd = new JTextField(isNew ? "" : editing.getCccd(), 20);
         JComboBox<String> cboChucVu = new JComboBox<>(CHUC_VU);
         if (!isNew) cboChucVu.setSelectedItem(editing.getChucVu());
         JTextField txtSdt = new JTextField(isNew ? "" : editing.getSdt(), 20);
@@ -477,9 +479,10 @@ public class NhanVienPanel extends JPanel {
 
         JCheckBox chkCreateAcc = new JCheckBox("Tạo kèm tài khoản đăng nhập cho nhân viên này");
         chkCreateAcc.setBackground(Color.WHITE);
-        JTextField txtMaTK = new JTextField("TK0" + (taiKhoanDAO.getAll().size() + 1), 18);
+        List<String> existingTkIds = taiKhoanDAO.getAll().stream().map(TaiKhoan::getMaTK).toList();
+        JTextField txtMaTK = new JTextField(UITheme.nextCode("TK", existingTkIds), 18);
         JTextField txtUser = new JTextField(18);
-        JPasswordField txtPass = new JPasswordField("Studio@123", 18);
+        JPasswordField txtPass = new JPasswordField(18);
         JComboBox<String> cboRole = new JComboBox<>(ROLES);
 
         JPanel accPanel = new JPanel(new GridBagLayout());
@@ -488,10 +491,10 @@ public class NhanVienPanel extends JPanel {
         GridBagConstraints ag = new GridBagConstraints();
         ag.insets = new Insets(4, 6, 4, 6);
         ag.anchor = GridBagConstraints.WEST;
-        addFormRow(accPanel, ag, 0, "Mã TK:", txtMaTK);
-        addFormRow(accPanel, ag, 1, "Tên đăng nhập:", txtUser);
-        addFormRow(accPanel, ag, 2, "Mật khẩu:", txtPass);
-        addFormRow(accPanel, ag, 3, "Vai trò:", cboRole);
+        UITheme.addFormRow(accPanel, ag, 0, "Mã TK:", txtMaTK);
+        UITheme.addFormRow(accPanel, ag, 1, "Tên đăng nhập:", txtUser);
+        UITheme.addFormRow(accPanel, ag, 2, "Mật khẩu:", txtPass);
+        UITheme.addFormRow(accPanel, ag, 3, "Vai trò:", cboRole);
         accPanel.setVisible(false);
 
         chkCreateAcc.addActionListener(e -> {
@@ -506,17 +509,18 @@ public class NhanVienPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã nhân viên:", txtMa);
-        addFormRow(form, g, 1, "Họ tên:", txtTen);
-        addFormRow(form, g, 2, "Chức vụ:", cboChucVu);
-        addFormRow(form, g, 3, "Số điện thoại:", txtSdt);
-        addFormRow(form, g, 4, "Ngày công:", spnCong);
-        addFormRow(form, g, 5, "Trạng thái:", cboTrangThai);
+        UITheme.addFormRow(form, g, 0, "Mã nhân viên:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Họ tên:", txtTen);
+        UITheme.addFormRow(form, g, 2, "Số CCCD (12 số):", txtCccd);
+        UITheme.addFormRow(form, g, 3, "Chức vụ:", cboChucVu);
+        UITheme.addFormRow(form, g, 4, "Số điện thoại:", txtSdt);
+        UITheme.addFormRow(form, g, 5, "Ngày công:", spnCong);
+        UITheme.addFormRow(form, g, 6, "Trạng thái:", cboTrangThai);
 
         if (isNew) {
-            g.gridx = 0; g.gridy = 6; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+            g.gridx = 0; g.gridy = 7; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
             form.add(chkCreateAcc, g);
-            g.gridy = 7;
+            g.gridy = 8;
             form.add(accPanel, g);
         }
 
@@ -530,19 +534,21 @@ public class NhanVienPanel extends JPanel {
                 NhanVien nv = new NhanVien(
                     txtMa.getText().trim(),
                     txtTen.getText().trim(),
+                    txtCccd.getText().trim(),
                     (String) cboChucVu.getSelectedItem(),
                     txtSdt.getText().trim(),
                     (Integer) spnCong.getValue(),
                     (String) cboTrangThai.getSelectedItem()
                 );
                 if (isNew) {
-                    nhanVienDAO.insert(nv);
                     if (chkCreateAcc.isSelected()) {
                         TaiKhoan tk = new TaiKhoan(
                             txtMaTK.getText().trim(), nv.getMaNV(), nv.getHoTen(),
                             txtUser.getText().trim(), "", (String) cboRole.getSelectedItem(), "Hoạt động"
                         );
-                        taiKhoanDAO.taoTaiKhoan(tk, new String(txtPass.getPassword()));
+                        nhanVienDAO.insertWithAccount(nv, tk, new String(txtPass.getPassword()));
+                    } else {
+                        nhanVienDAO.insert(nv);
                     }
                 } else {
                     nhanVienDAO.update(nv);
@@ -585,7 +591,7 @@ public class NhanVienPanel extends JPanel {
         JDialog dlg = new JDialog(owner, "Lập biên bản sự vụ nhân viên", Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMa = new JTextField("BB0" + (bbModel.getRowCount() + 1), 20);
+        JTextField txtMa = new JTextField(UITheme.nextCode("BB", bbModel, 0), 20);
         List<NhanVien> nvList = nhanVienDAO.getAll();
         JComboBox<NhanVien> cboNV = new JComboBox<>(nvList.toArray(new NhanVien[0]));
         JTextArea txtNoiDung = new JTextArea(3, 22);
@@ -601,11 +607,11 @@ public class NhanVienPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã biên bản:", txtMa);
-        addFormRow(form, g, 1, "Nhân viên liên quan:", cboNV);
-        addFormRow(form, g, 2, "Nội dung sự vụ:", new JScrollPane(txtNoiDung));
-        addFormRow(form, g, 3, "Chi phí bồi thường (VNĐ):", spnChiPhi);
-        addFormRow(form, g, 4, "Ngày lập (YYYY-MM-DD):", txtNgay);
+        UITheme.addFormRow(form, g, 0, "Mã biên bản:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Nhân viên liên quan:", cboNV);
+        UITheme.addFormRow(form, g, 2, "Nội dung sự vụ:", new JScrollPane(txtNoiDung));
+        UITheme.addFormRow(form, g, 3, "Chi phí bồi thường (VNĐ):", spnChiPhi);
+        UITheme.addFormRow(form, g, 4, "Ngày lập (YYYY-MM-DD):", txtNgay);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -644,20 +650,12 @@ public class NhanVienPanel extends JPanel {
         }
         String maBB = (String) bbModel.getValueAt(tblBB.convertRowIndexToModel(vr), 0);
         if (JOptionPane.showConfirmDialog(this, "Xóa biên bản '" + maBB + "'?", "Xác nhận", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
-        bienBanDAO.delete(maBB);
-        refreshAll();
-    }
-
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridwidth = 1;
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
+        try {
+            bienBanDAO.delete(maBB);
+            refreshAll();
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể xóa biên bản", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

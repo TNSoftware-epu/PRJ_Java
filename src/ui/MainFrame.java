@@ -59,11 +59,7 @@ public class MainFrame extends javax.swing.JFrame {
         pnlUserBox.setBorder(new EmptyBorder(18, 16, 18, 16));
         pnlNavList.setBorder(new EmptyBorder(14, 10, 14, 10));
         pnlFooter.setBorder(new EmptyBorder(12, 12, 16, 12));
-        btnLogout.setFocusPainted(false);
-        btnLogout.setOpaque(true);
-        btnLogout.setBorderPainted(false);
-        btnLogout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        btnLogout.setBorder(new EmptyBorder(8, 14, 8, 14));
+        UITheme.styleActionButton(btnLogout);
 
         TaiKhoan currentUser = SessionManager.getCurrentUser();
         String role = currentUser != null ? currentUser.getVaiTro() : "QL Studio";
@@ -75,10 +71,10 @@ public class MainFrame extends javax.swing.JFrame {
         Set<String> allowedModules = getAllowedModules(role);
         String firstAllowed = null;
         for (String mod : ALL_MODULES) {
-            cardPanel.add(createModulePanel(mod), mod);
             if (!allowedModules.contains(mod)) {
                 continue;
             }
+            cardPanel.add(createModulePanel(mod), mod);
             if (firstAllowed == null) {
                 firstAllowed = mod;
             }

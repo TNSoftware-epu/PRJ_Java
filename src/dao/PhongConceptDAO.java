@@ -2,6 +2,7 @@ package dao;
 
 import database.DBConnection;
 import model.PhongConcept;
+import util.SessionManager;
 import util.ValidationUtil;
 
 import java.sql.*;
@@ -30,7 +31,7 @@ public class PhongConceptDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải danh sách phòng concept");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -39,6 +40,7 @@ public class PhongConceptDAO {
     }
 
     public void insert(PhongConcept p) {
+        SessionManager.requireRole("QL Studio", "QL Thiết bị");
         if (ValidationUtil.isBlank(p.getMaPhong()) || ValidationUtil.isBlank(p.getTenPhong()) || p.getGiaTheoGio() < 0) {
             throw new IllegalArgumentException("Thông tin phòng concept không hợp lệ.");
         }
@@ -53,7 +55,7 @@ public class PhongConceptDAO {
                 ps.executeUpdate();
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "thêm phòng concept");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -62,6 +64,7 @@ public class PhongConceptDAO {
     }
 
     public void update(PhongConcept p) {
+        SessionManager.requireRole("QL Studio", "QL Thiết bị");
         if (!DBConnection.isDemoMode()) {
             String sql = "UPDATE tbl_PhongConcept SET TenPhong = ?, GiaTheoGio = ?, TrangThai = ? WHERE MaPhong = ?";
             try (Connection conn = DBConnection.getConnection();
@@ -73,7 +76,7 @@ public class PhongConceptDAO {
                 ps.executeUpdate();
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "cập nhật phòng concept");
             }
         }
         synchronized (DemoDataStore.class) {

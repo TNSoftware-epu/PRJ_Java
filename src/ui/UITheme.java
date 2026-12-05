@@ -115,4 +115,81 @@ public final class UITheme {
         });
         return sorter;
     }
+
+    /**
+     * Thêm 1 dòng label + control chuẩn GridBagLayout dùng chung cho tất cả các dialog.
+     */
+    public static void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
+        g.gridwidth = 1;
+        g.gridx = 0;
+        g.gridy = row;
+        g.fill = GridBagConstraints.NONE;
+        g.weightx = 0;
+        JLabel lbl = new JLabel(label);
+        lbl.setFont(FONT_BOLD);
+        panel.add(lbl, g);
+
+        g.gridx = 1;
+        g.fill = GridBagConstraints.HORIZONTAL;
+        g.weightx = 1;
+        comp.setFont(FONT_REGULAR);
+        panel.add(comp, g);
+    }
+
+    /**
+     * Thêm 1 dòng hiển thị chi tiết (read-only) chuẩn GridBagLayout.
+     */
+    public static void addDetailRow(JPanel panel, GridBagConstraints g, int row, String label, String value) {
+        g.gridwidth = 1;
+        g.gridx = 0;
+        g.gridy = row;
+        g.weightx = 0;
+        JLabel k = new JLabel(label);
+        k.setFont(FONT_BOLD);
+        k.setForeground(MUTED_TEXT);
+        panel.add(k, g);
+
+        g.gridx = 1;
+        g.weightx = 1;
+        JLabel v = new JLabel(value == null || value.isBlank() ? "(Chưa cập nhật)" : value);
+        v.setFont(FONT_REGULAR);
+        panel.add(v, g);
+    }
+
+    /**
+     * Sinh mã tự động theo MAX ID hiện có (VD: DH01..DH09 -> DH10, tránh trùng khi xóa dòng ở giữa).
+     */
+    public static String nextCode(String prefix, DefaultTableModel model, int colIndex) {
+        int max = 0;
+        for (int i = 0; i < model.getRowCount(); i++) {
+            Object val = model.getValueAt(i, colIndex);
+            if (val != null) {
+                max = Math.max(max, extractTrailingNumber(prefix, val.toString()));
+            }
+        }
+        return String.format("%s%02d", prefix, max + 1);
+    }
+
+    public static String nextCode(String prefix, java.util.Collection<String> existingIds) {
+        int max = 0;
+        if (existingIds != null) {
+            for (String id : existingIds) {
+                if (id != null) {
+                    max = Math.max(max, extractTrailingNumber(prefix, id));
+                }
+            }
+        }
+        return String.format("%s%02d", prefix, max + 1);
+    }
+
+    private static int extractTrailingNumber(String prefix, String code) {
+        String c = code.trim().toUpperCase();
+        String p = prefix.toUpperCase();
+        if (!c.startsWith(p)) return 0;
+        try {
+            return Integer.parseInt(c.substring(p.length()));
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
 }

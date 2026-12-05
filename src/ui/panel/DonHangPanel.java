@@ -8,6 +8,7 @@ import model.DonHang;
 import model.GoiChup;
 import model.KhachHang;
 import model.PhongConcept;
+import model.TrangThaiDonHang;
 import ui.UITheme;
 import util.FormatUtil;
 
@@ -26,7 +27,7 @@ import java.util.List;
 public class DonHangPanel extends JPanel {
 
     private static final DateTimeFormatter INPUT_DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-    private static final String[] TRANG_THAI = {"Chờ chụp", "Đã đặt cọc", "Đang chụp", "Đã hoàn tất", "Đã hủy"};
+    private static final String[] TRANG_THAI = TrangThaiDonHang.allLabels();
 
     private final DonHangDAO donHangDAO = new DonHangDAO();
     private final KhachHangDAO khachHangDAO = new KhachHangDAO();
@@ -257,15 +258,15 @@ public class DonHangPanel extends JPanel {
         g.anchor = GridBagConstraints.WEST;
 
         long conLai = Math.max(0, dh.getTongTien() - dh.getTienCoc());
-        addDetailRow(form, g, 0, "Mã đơn hàng:", dh.getMaDH());
-        addDetailRow(form, g, 1, "Khách hàng:", dh.getMaKH() + " - " + dh.getTenKhachHang());
-        addDetailRow(form, g, 2, "Gói chụp dịch vụ:", dh.getMaGoi() + " - " + dh.getTenGoi());
-        addDetailRow(form, g, 3, "Phòng chụp Concept:", dh.getMaPhong() + " - " + dh.getTenPhong());
-        addDetailRow(form, g, 4, "Thời gian chụp:", FormatUtil.formatDateTime(dh.getNgayChup()));
-        addDetailRow(form, g, 5, "Tổng giá trị đơn:", FormatUtil.formatVnd(dh.getTongTien()));
-        addDetailRow(form, g, 6, "Tiền đã đặt cọc:", FormatUtil.formatVnd(dh.getTienCoc()));
-        addDetailRow(form, g, 7, "Còn phải thanh toán:", FormatUtil.formatVnd(conLai));
-        addDetailRow(form, g, 8, "Trạng thái hiện tại:", dh.getTrangThai());
+        UITheme.addDetailRow(form, g, 0, "Mã đơn hàng:", dh.getMaDH());
+        UITheme.addDetailRow(form, g, 1, "Khách hàng:", dh.getMaKH() + " - " + dh.getTenKhachHang());
+        UITheme.addDetailRow(form, g, 2, "Gói chụp dịch vụ:", dh.getMaGoi() + " - " + dh.getTenGoi());
+        UITheme.addDetailRow(form, g, 3, "Phòng chụp Concept:", dh.getMaPhong() + " - " + dh.getTenPhong());
+        UITheme.addDetailRow(form, g, 4, "Thời gian chụp:", FormatUtil.formatDateTime(dh.getNgayChup()));
+        UITheme.addDetailRow(form, g, 5, "Tổng giá trị đơn:", FormatUtil.formatVnd(dh.getTongTien()));
+        UITheme.addDetailRow(form, g, 6, "Tiền đã đặt cọc:", FormatUtil.formatVnd(dh.getTienCoc()));
+        UITheme.addDetailRow(form, g, 7, "Còn phải thanh toán:", FormatUtil.formatVnd(conLai));
+        UITheme.addDetailRow(form, g, 8, "Trạng thái hiện tại:", dh.getTrangThai());
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -287,7 +288,7 @@ public class DonHangPanel extends JPanel {
         JDialog dlg = new JDialog(owner, isNew ? "Tạo đơn hàng mới" : "Sửa đơn hàng — " + editing.getMaDH(), Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMa = new JTextField(isNew ? "DH0" + (model.getRowCount() + 1) : editing.getMaDH(), 22);
+        JTextField txtMa = new JTextField(isNew ? UITheme.nextCode("DH", model, 0) : editing.getMaDH(), 22);
         txtMa.setEditable(isNew);
 
         List<KhachHang> khList = khachHangDAO.getAll();
@@ -325,14 +326,14 @@ public class DonHangPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã đơn hàng:", txtMa);
-        addFormRow(form, g, 1, "Khách hàng:", cboKH);
-        addFormRow(form, g, 2, "Gói chụp:", cboGoi);
-        addFormRow(form, g, 3, "Phòng Concept:", cboPhong);
-        addFormRow(form, g, 4, "Ngày chụp (yyyy-MM-dd HH:mm):", txtNgay);
-        addFormRow(form, g, 5, "Tổng tiền (VNĐ):", spnTong);
-        addFormRow(form, g, 6, "Tiền đặt cọc (VNĐ):", spnCoc);
-        addFormRow(form, g, 7, "Trạng thái:", cboTrangThai);
+        UITheme.addFormRow(form, g, 0, "Mã đơn hàng:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Khách hàng:", cboKH);
+        UITheme.addFormRow(form, g, 2, "Gói chụp:", cboGoi);
+        UITheme.addFormRow(form, g, 3, "Phòng Concept:", cboPhong);
+        UITheme.addFormRow(form, g, 4, "Ngày chụp (yyyy-MM-dd HH:mm):", txtNgay);
+        UITheme.addFormRow(form, g, 5, "Tổng tiền (VNĐ):", spnTong);
+        UITheme.addFormRow(form, g, 6, "Tiền đặt cọc (VNĐ):", spnCoc);
+        UITheme.addFormRow(form, g, 7, "Trạng thái:", cboTrangThai);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -399,8 +400,8 @@ public class DonHangPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Đơn hàng:", new JLabel(dh.getMaDH() + " — " + dh.getTenKhachHang()));
-        addFormRow(form, g, 1, "Lý do hủy (*):", new JScrollPane(txtLyDo));
+        UITheme.addFormRow(form, g, 0, "Đơn hàng:", new JLabel(dh.getMaDH() + " — " + dh.getTenKhachHang()));
+        UITheme.addFormRow(form, g, 1, "Lý do hủy (*):", new JScrollPane(txtLyDo));
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -428,27 +429,5 @@ public class DonHangPanel extends JPanel {
         dlg.setVisible(true);
     }
 
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
 
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
-    }
-
-    private void addDetailRow(JPanel panel, GridBagConstraints g, int row, String label, String value) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel l = new JLabel(label);
-        l.setFont(UITheme.FONT_BOLD);
-        l.setForeground(UITheme.MUTED_TEXT);
-        panel.add(l, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        JLabel v = new JLabel(value);
-        v.setFont(UITheme.FONT_REGULAR);
-        panel.add(v, g);
-    }
 }

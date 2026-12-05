@@ -1,46 +1,75 @@
 package util;
 
-import java.nio.charset.StandardCharsets;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 /**
- * Tiện ích băm mật khẩu SHA-256 và kiểm tra độ mạnh mật khẩu.
+ * Tiện ích băm mật khẩu chuẩn PBKDF2WithHmacSHA256 kèm salt ngẫu nhiên và kiểm tra độ mạnh mật khẩu.
+ * Không chấp nhận so sánh chuỗi gốc / chuỗi hash trực tiếp (chống Pass-the-Hash & Rainbow Table).
  */
 public final class PasswordUtil {
+
+    private static final String PREFIX = "pbkdf2";
+    private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
+    private static final int ITERATIONS = 65_536;
+    private static final int SALT_BYTES = 16;
+    private static final int KEY_BITS = 256;
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private PasswordUtil() {
     }
 
     /**
-     * Băm mật khẩu dạng chuỗi hex SHA-256 (64 ký tự).
+     * Băm mật khẩu với salt ngẫu nhiên 16 byte theo định dạng: pbkdf2$iterations$saltBase64$hashBase64.
      */
-    public static String hashSha256(String plainText) {
-        if (plainText == null) {
-            return "";
+    public static String hashPassword(String plainText) {
+        if (plainText == null || plainText.isEmpty()) {
+            throw new IllegalArgumentException("Mật khẩu không được để trống.");
         }
-        try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] digest = md.digest(plainText.getBytes(StandardCharsets.UTF_8));
-            StringBuilder sb = new StringBuilder(digest.length * 2);
-            for (byte b : digest) {
-                sb.append(String.format("%02x", b));
-            }
-            return sb.toString();
-        } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("Không hỗ trợ thuật toán SHA-256", ex);
-        }
+        byte[] salt = new byte[SALT_BYTES];
+        RANDOM.nextBytes(salt);
+        byte[] hash = derive(plainText.toCharArray(), salt, ITERATIONS, KEY_BITS);
+        return PREFIX + "$" + ITERATIONS + "$"
+            + Base64.getEncoder().encodeToString(salt) + "$"
+            + Base64.getEncoder().encodeToString(hash);
     }
 
     /**
-     * Kiểm tra mật khẩu thô có khớp với giá trị lưu trong DB hay không.
-     * Hỗ trợ cả bản băm SHA-256 chuẩn lẫn mật khẩu cũ chưa băm (nếu có).
+     * Kiểm tra mật khẩu thô có khớp với chuỗi PBKDF2 lưu trong CSDL (so sánh hằng thời gian).
      */
     public static boolean matches(String plainText, String storedHash) {
-        if (plainText == null || storedHash == null) {
+        if (plainText == null || storedHash == null || !storedHash.startsWith(PREFIX + "$")) {
             return false;
         }
-        return hashSha256(plainText).equalsIgnoreCase(storedHash) || plainText.equals(storedHash);
+        String[] parts = storedHash.split("\\$");
+        if (parts.length != 4) {
+            return false;
+        }
+        try {
+            int iterations = Integer.parseInt(parts[1]);
+            byte[] salt = Base64.getDecoder().decode(parts[2]);
+            byte[] expectedHash = Base64.getDecoder().decode(parts[3]);
+            byte[] actualHash = derive(plainText.toCharArray(), salt, iterations, expectedHash.length * 8);
+            return MessageDigest.isEqual(actualHash, expectedHash);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+    }
+
+    private static byte[] derive(char[] password, byte[] salt, int iterations, int keyBits) {
+        PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, keyBits);
+        try {
+            SecretKeyFactory skf = SecretKeyFactory.getInstance(ALGORITHM);
+            return skf.generateSecret(spec).getEncoded();
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Không thể băm mật khẩu bằng " + ALGORITHM, ex);
+        } finally {
+            spec.clearPassword();
+        }
     }
 
     /**

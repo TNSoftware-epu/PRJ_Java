@@ -308,7 +308,7 @@ public class TaiKhoanPanel extends JPanel {
         JDialog dlg = new JDialog(owner, "Tạo tài khoản nhân viên mới", Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMaTK = new JTextField("TK0" + (tkModel.getRowCount() + 1), 20);
+        JTextField txtMaTK = new JTextField(UITheme.nextCode("TK", tkModel, 0), 20);
         List<NhanVien> nvList = nhanVienDAO.getAll();
         JComboBox<NhanVien> cboNV = new JComboBox<>(nvList.toArray(new NhanVien[0]));
         JTextField txtUsername = new JTextField(20);
@@ -323,12 +323,12 @@ public class TaiKhoanPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã tài khoản:", txtMaTK);
-        addFormRow(form, g, 1, "Nhân viên:", cboNV);
-        addFormRow(form, g, 2, "Tên đăng nhập:", txtUsername);
-        addFormRow(form, g, 3, "Mật khẩu:", txtPass);
-        addFormRow(form, g, 4, "Vai trò (RBAC):", cboRole);
-        addFormRow(form, g, 5, "Trạng thái:", cboStatus);
+        UITheme.addFormRow(form, g, 0, "Mã tài khoản:", txtMaTK);
+        UITheme.addFormRow(form, g, 1, "Nhân viên:", cboNV);
+        UITheme.addFormRow(form, g, 2, "Tên đăng nhập:", txtUsername);
+        UITheme.addFormRow(form, g, 3, "Mật khẩu:", txtPass);
+        UITheme.addFormRow(form, g, 4, "Vai trò (RBAC):", cboRole);
+        UITheme.addFormRow(form, g, 5, "Trạng thái:", cboStatus);
 
         g.gridx = 0; g.gridy = 6; g.gridwidth = 2;
         JLabel lblRule = new JLabel("<html><i>* " + PasswordUtil.getStrengthRuleMessage() + "</i></html>");
@@ -404,10 +404,10 @@ public class TaiKhoanPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Nhân viên:", new JLabel(maTK + " - " + hoTen));
-        addFormRow(form, g, 1, "Tên đăng nhập (cố định):", txtUser);
-        addFormRow(form, g, 2, "Vai trò (RBAC):", cboRole);
-        addFormRow(form, g, 3, "Trạng thái:", cboStatus);
+        UITheme.addFormRow(form, g, 0, "Nhân viên:", new JLabel(maTK + " - " + hoTen));
+        UITheme.addFormRow(form, g, 1, "Tên đăng nhập (cố định):", txtUser);
+        UITheme.addFormRow(form, g, 2, "Vai trò (RBAC):", cboRole);
+        UITheme.addFormRow(form, g, 3, "Trạng thái:", cboStatus);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -457,8 +457,8 @@ public class TaiKhoanPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Tài khoản:", new JLabel(maTK + " (" + username + ")"));
-        addFormRow(form, g, 1, "Vai trò mới:", cboRole);
+        UITheme.addFormRow(form, g, 0, "Tài khoản:", new JLabel(maTK + " (" + username + ")"));
+        UITheme.addFormRow(form, g, 1, "Vai trò mới:", cboRole);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -530,8 +530,8 @@ public class TaiKhoanPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mật khẩu mới:", txtNewPass);
-        addFormRow(form, g, 1, "Nhập lại mật khẩu:", txtConfirm);
+        UITheme.addFormRow(form, g, 0, "Mật khẩu mới:", txtNewPass);
+        UITheme.addFormRow(form, g, 1, "Nhập lại mật khẩu:", txtConfirm);
 
         g.gridx = 0; g.gridy = 2; g.gridwidth = 2;
         JLabel lblRule = new JLabel("<html><i>* " + PasswordUtil.getStrengthRuleMessage() + "</i></html>");
@@ -571,17 +571,6 @@ public class TaiKhoanPanel extends JPanel {
         dlg.setVisible(true);
     }
 
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridwidth = 1;
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;

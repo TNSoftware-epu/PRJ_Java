@@ -294,7 +294,7 @@ public class LichLamPanel extends JPanel {
         JDialog dlg = new JDialog(owner, isNew ? "Thêm lịch làm nhân viên" : "Sửa lịch làm — " + editing.getMaLich(), Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMa = new JTextField(isNew ? "LL0" + (model.getRowCount() + 1) : editing.getMaLich(), 20);
+        JTextField txtMa = new JTextField(isNew ? UITheme.nextCode("LL", model, 0) : editing.getMaLich(), 20);
         txtMa.setEditable(isNew);
 
         List<NhanVien> nvList = nhanVienDAO.getAll();
@@ -319,12 +319,12 @@ public class LichLamPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã lịch làm:", txtMa);
-        addFormRow(form, g, 1, "Nhân viên:", cboNV);
-        addFormRow(form, g, 2, "Đơn hàng phụ trách:", cboDH);
-        addFormRow(form, g, 3, "Ngày làm (YYYY-MM-DD):", txtNgay);
-        addFormRow(form, g, 4, "Ca làm việc:", cboCa);
-        addFormRow(form, g, 5, "Trạng thái đổi ca:", cboDoiCa);
+        UITheme.addFormRow(form, g, 0, "Mã lịch làm:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Nhân viên:", cboNV);
+        UITheme.addFormRow(form, g, 2, "Đơn hàng phụ trách:", cboDH);
+        UITheme.addFormRow(form, g, 3, "Ngày làm (YYYY-MM-DD):", txtNgay);
+        UITheme.addFormRow(form, g, 4, "Ca làm việc:", cboCa);
+        UITheme.addFormRow(form, g, 5, "Trạng thái đổi ca:", cboDoiCa);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -388,16 +388,6 @@ public class LichLamPanel extends JPanel {
         JOptionPane.showMessageDialog(this, "Đã chuyển trạng thái đổi ca lịch '" + ll.getMaLich() + "' sang '" + trangThaiMoi + "'.", "Thành công", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAdd;

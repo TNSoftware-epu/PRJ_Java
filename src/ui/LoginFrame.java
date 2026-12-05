@@ -88,7 +88,6 @@ public class LoginFrame extends javax.swing.JFrame {
         lblPass.setText("Mật khẩu:");
         pnlForm.add(lblPass);
 
-        txtPassword.setText("Studio@123");
         txtPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtPasswordActionPerformed(evt);

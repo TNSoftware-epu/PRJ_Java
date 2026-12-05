@@ -18,7 +18,7 @@ public class TaiKhoanDAO {
     private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     /**
-     * Xác thực đăng nhập: bắt buộc kiểm tra TrangThai = N'Hoạt động' và khớp MatKhauHash.
+     * Xác thực đăng nhập: kiểm tra TrangThai = N'Hoạt động' và đối chiếu PBKDF2WithHmacSHA256.
      */
     public TaiKhoan dangNhap(String tenDangNhap, String rawPassword) {
         if (ValidationUtil.isBlank(tenDangNhap) || ValidationUtil.isBlank(rawPassword)) {
@@ -57,11 +57,10 @@ public class TaiKhoanDAO {
                     return tk;
                 }
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "đăng nhập hệ thống");
             }
         }
 
-        // Fallback In-Memory Demo Mode
         synchronized (DemoDataStore.class) {
             for (TaiKhoan tk : DemoDataStore.TAI_KHOAN) {
                 if (tk.getTenDangNhap().equalsIgnoreCase(tenDangNhap.trim())) {
@@ -80,6 +79,7 @@ public class TaiKhoanDAO {
     }
 
     public List<TaiKhoan> getAll() {
+        SessionManager.requireRole("QL Studio");
         if (!DBConnection.isDemoMode()) {
             String sql = "SELECT tk.MaTK, tk.MaNV, nv.HoTen, tk.TenDangNhap, tk.MatKhauHash, tk.VaiTro, tk.TrangThai " +
                          "FROM tbl_TaiKhoan tk " +
@@ -102,7 +102,7 @@ public class TaiKhoanDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải danh sách tài khoản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -127,7 +127,7 @@ public class TaiKhoanDAO {
                     return rs.next() && rs.getInt(1) > 0;
                 }
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "kiểm tra trùng tên đăng nhập");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -139,18 +139,9 @@ public class TaiKhoanDAO {
     }
 
     public void taoTaiKhoan(TaiKhoan tk, String rawPassword) {
-        if (ValidationUtil.isBlank(tk.getMaTK()) || ValidationUtil.isBlank(tk.getMaNV())
-                || ValidationUtil.isBlank(tk.getTenDangNhap()) || ValidationUtil.isBlank(tk.getVaiTro())) {
-            throw new IllegalArgumentException("Vui lòng nhập đầy đủ Mã TK, Nhân viên, Tên đăng nhập và Vai trò.");
-        }
-        if (!PasswordUtil.isStrongPassword(rawPassword)) {
-            throw new IllegalArgumentException(PasswordUtil.getStrengthRuleMessage());
-        }
-        if (existsByUsername(tk.getTenDangNhap(), null)) {
-            throw new IllegalStateException("Tên đăng nhập '" + tk.getTenDangNhap() + "' đã tồn tại trong hệ thống.");
-        }
-
-        String hash = PasswordUtil.hashSha256(rawPassword);
+        SessionManager.requireRole("QL Studio");
+        validateNewAccount(tk, rawPassword);
+        String hash = PasswordUtil.hashPassword(rawPassword);
         String trangThai = ValidationUtil.isBlank(tk.getTrangThai()) ? "Hoạt động" : tk.getTrangThai();
 
         if (!DBConnection.isDemoMode()) {
@@ -169,7 +160,7 @@ public class TaiKhoanDAO {
                     "Tạo tài khoản " + tk.getTenDangNhap() + " (Vai trò: " + tk.getVaiTro() + ")");
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tạo tài khoản mới");
             }
         }
 
@@ -192,7 +183,21 @@ public class TaiKhoanDAO {
             "Tạo tài khoản " + tk.getTenDangNhap() + " (Vai trò: " + tk.getVaiTro() + ")");
     }
 
+    public void validateNewAccount(TaiKhoan tk, String rawPassword) {
+        if (ValidationUtil.isBlank(tk.getMaTK()) || ValidationUtil.isBlank(tk.getMaNV())
+                || ValidationUtil.isBlank(tk.getTenDangNhap()) || ValidationUtil.isBlank(tk.getVaiTro())) {
+            throw new IllegalArgumentException("Vui lòng nhập đầy đủ Mã TK, Nhân viên, Tên đăng nhập và Vai trò.");
+        }
+        if (!PasswordUtil.isStrongPassword(rawPassword)) {
+            throw new IllegalArgumentException(PasswordUtil.getStrengthRuleMessage());
+        }
+        if (existsByUsername(tk.getTenDangNhap(), null)) {
+            throw new IllegalStateException("Tên đăng nhập '" + tk.getTenDangNhap() + "' đã tồn tại trong hệ thống.");
+        }
+    }
+
     public void capNhatTaiKhoan(String maTK, String vaiTroMoi, String trangThaiMoi) {
+        SessionManager.requireRole("QL Studio");
         if (ValidationUtil.isBlank(vaiTroMoi) || ValidationUtil.isBlank(trangThaiMoi)) {
             throw new IllegalArgumentException("Vai trò và trạng thái không được để trống.");
         }
@@ -213,7 +218,7 @@ public class TaiKhoanDAO {
                     "Cập nhật mã TK " + maTK + " (Vai trò: " + vaiTroMoi + ", Trạng thái: " + trangThaiMoi + ")");
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "cập nhật tài khoản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -230,6 +235,7 @@ public class TaiKhoanDAO {
     }
 
     public void capNhatTrangThai(String maTK, String trangThaiMoi) {
+        SessionManager.requireRole("QL Studio");
         if (SessionManager.getCurrentUser() != null
                 && SessionManager.getCurrentUser().getMaTK().equalsIgnoreCase(maTK)
                 && !"Hoạt động".equalsIgnoreCase(trangThaiMoi)) {
@@ -246,7 +252,7 @@ public class TaiKhoanDAO {
                     "Đổi trạng thái mã TK " + maTK + " -> " + trangThaiMoi);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "đổi trạng thái tài khoản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -262,6 +268,7 @@ public class TaiKhoanDAO {
     }
 
     public void capNhatVaiTro(String maTK, String vaiTroMoi) {
+        SessionManager.requireRole("QL Studio");
         if (ValidationUtil.isBlank(vaiTroMoi)) {
             throw new IllegalArgumentException("Vai trò không được để trống.");
         }
@@ -276,7 +283,7 @@ public class TaiKhoanDAO {
                     "Cập nhật vai trò mã TK " + maTK + " -> " + vaiTroMoi);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "phân quyền tài khoản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -292,10 +299,11 @@ public class TaiKhoanDAO {
     }
 
     public void datLaiMatKhau(String maTK, String newRawPassword) {
+        SessionManager.requireRole("QL Studio");
         if (!PasswordUtil.isStrongPassword(newRawPassword)) {
             throw new IllegalArgumentException(PasswordUtil.getStrengthRuleMessage());
         }
-        String newHash = PasswordUtil.hashSha256(newRawPassword);
+        String newHash = PasswordUtil.hashPassword(newRawPassword);
         if (!DBConnection.isDemoMode()) {
             String sql = "UPDATE tbl_TaiKhoan SET MatKhauHash = ? WHERE MaTK = ?";
             try (Connection conn = DBConnection.getConnection();
@@ -307,7 +315,7 @@ public class TaiKhoanDAO {
                     "Đặt lại mật khẩu cho mã TK " + maTK);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "đặt lại mật khẩu");
             }
         }
         synchronized (DemoDataStore.class) {

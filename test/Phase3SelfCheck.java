@@ -25,13 +25,21 @@ public class Phase3SelfCheck {
             LoginFrame lf = new LoginFrame();
             lf.dispose();
 
+            // 1. QL Studio opens all 6 modules
             TaiKhoan admin = new TaiKhoanDAO().dangNhap("ql_studio", "Studio@123");
             SessionManager.login(admin);
-            MainFrame mf = new MainFrame();
-            mf.dispose();
+            MainFrame mfAdmin = new MainFrame();
+            mfAdmin.dispose();
+
+            // 2. Kế toán opens MainFrame without instantiating unauthorized TaiKhoanPanel (would throw SecurityException if eager!)
+            TaiKhoan keToan = new TaiKhoanDAO().dangNhap("kt_linh", "Studio@123");
+            SessionManager.login(keToan);
+            MainFrame mfKt = new MainFrame();
+            mfKt.dispose();
+
             SessionManager.logout();
         });
 
-        System.out.println("PHASE 3 SELF-CHECK PASSED (LoginFrame + MainFrame RBAC + dialogs verified).");
+        System.out.println("PHASE 3 SELF-CHECK PASSED (LoginFrame + MainFrame lazy RBAC verified).");
     }
 }

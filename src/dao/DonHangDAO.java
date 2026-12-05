@@ -2,6 +2,7 @@ package dao;
 
 import database.DBConnection;
 import model.DonHang;
+import model.TrangThaiDonHang;
 import util.SessionManager;
 import util.ValidationUtil;
 
@@ -12,46 +13,35 @@ import java.util.List;
 
 /**
  * DAO phân hệ Quản lý Đơn hàng (tbl_DonHang).
- * JOIN đầy đủ Khách hàng, Phòng Concept, Gói chụp; kiểm tra trạng thái trước khi sửa/hủy.
+ * JOIN đầy đủ Khách hàng, Phòng Concept, Gói chụp; truy vấn WHERE MaDH trực tiếp;
+ * áp dụng quy tắc cọc tối thiểu 30% (TC07) và kiểm tra trạng thái qua enum TrangThaiDonHang.
  */
 public class DonHangDAO {
+
+    private static final String SELECT_JOIN =
+        "SELECT dh.MaDH, dh.MaKH, dh.MaPhong, dh.MaGoi, dh.NgayChup, " +
+        "       dh.TongTien, dh.TienCoc, dh.TrangThai, " +
+        "       kh.HoTen AS TenKH, pc.TenPhong, gc.TenGoi " +
+        "FROM tbl_DonHang dh " +
+        "INNER JOIN tbl_KhachHang kh    ON dh.MaKH    = kh.MaKH " +
+        "INNER JOIN tbl_PhongConcept pc ON dh.MaPhong = pc.MaPhong " +
+        "INNER JOIN tbl_GoiChup gc      ON dh.MaGoi   = gc.MaGoi ";
 
     private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     public List<DonHang> getAll() {
         if (!DBConnection.isDemoMode()) {
-            String sql = "SELECT dh.MaDH, dh.MaKH, dh.MaPhong, dh.MaGoi, dh.NgayChup, " +
-                         "       dh.TongTien, dh.TienCoc, dh.TrangThai, " +
-                         "       kh.HoTen AS TenKH, pc.TenPhong, gc.TenGoi " +
-                         "FROM tbl_DonHang dh " +
-                         "INNER JOIN tbl_KhachHang kh    ON dh.MaKH    = kh.MaKH " +
-                         "INNER JOIN tbl_PhongConcept pc ON dh.MaPhong = pc.MaPhong " +
-                         "INNER JOIN tbl_GoiChup gc      ON dh.MaGoi   = gc.MaGoi " +
-                         "ORDER BY dh.NgayChup DESC, dh.MaDH DESC";
+            String sql = SELECT_JOIN + "ORDER BY dh.NgayChup DESC, dh.MaDH DESC";
             List<DonHang> list = new ArrayList<>();
             try (Connection conn = DBConnection.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql);
                  ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Timestamp ts = rs.getTimestamp("NgayChup");
-                    DonHang dh = new DonHang(
-                        rs.getString("MaDH"),
-                        rs.getString("MaKH"),
-                        rs.getString("MaPhong"),
-                        rs.getString("MaGoi"),
-                        ts != null ? ts.toLocalDateTime() : LocalDateTime.now(),
-                        rs.getLong("TongTien"),
-                        rs.getLong("TienCoc"),
-                        rs.getNString("TrangThai")
-                    );
-                    dh.setTenKhachHang(rs.getNString("TenKH"));
-                    dh.setTenPhong(rs.getNString("TenPhong"));
-                    dh.setTenGoi(rs.getNString("TenGoi"));
-                    list.add(dh);
+                    list.add(mapRow(rs));
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải danh sách đơn hàng");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -66,15 +56,40 @@ public class DonHangDAO {
         }
     }
 
+    /**
+     * Truy vấn trực tiếp WHERE dh.MaDH = ? bằng PreparedStatement.
+     */
     public DonHang getById(String maDH) {
-        return getAll().stream()
-            .filter(d -> d.getMaDH().equalsIgnoreCase(maDH))
-            .findFirst().orElse(null);
+        if (ValidationUtil.isBlank(maDH)) return null;
+        if (!DBConnection.isDemoMode()) {
+            String sql = SELECT_JOIN + "WHERE dh.MaDH = ?";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, maDH.trim());
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? mapRow(rs) : null;
+                }
+            } catch (SQLException ex) {
+                throw DBConnection.translateSqlException(ex, "tra cứu đơn hàng theo mã");
+            }
+        }
+        synchronized (DemoDataStore.class) {
+            DonHang found = DemoDataStore.DON_HANG.stream()
+                .filter(d -> d.getMaDH().equalsIgnoreCase(maDH.trim()))
+                .findFirst().orElse(null);
+            if (found != null) {
+                found.setTenKhachHang(DemoDataStore.findTenKhachHang(found.getMaKH()));
+                found.setTenPhong(DemoDataStore.findTenPhong(found.getMaPhong()));
+                found.setTenGoi(DemoDataStore.findTenGoi(found.getMaGoi()));
+            }
+            return found;
+        }
     }
 
     public void insert(DonHang dh) {
+        SessionManager.requireRole("QL Studio", "NV tư vấn", "Kế toán");
         validateDonHang(dh);
-        String tt = ValidationUtil.isBlank(dh.getTrangThai()) ? "Chờ chụp" : dh.getTrangThai();
+        String tt = dh.getTrangThai();
         if (!DBConnection.isDemoMode()) {
             String sql = "INSERT INTO tbl_DonHang (MaDH, MaKH, MaPhong, MaGoi, NgayChup, TongTien, TienCoc, TrangThai) " +
                          "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
@@ -92,7 +107,7 @@ public class DonHangDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Tạo đơn hàng", "Tạo đơn hàng " + dh.getMaDH());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tạo đơn hàng");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -109,15 +124,13 @@ public class DonHangDAO {
         auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Tạo đơn hàng", "Tạo đơn hàng " + dh.getMaDH());
     }
 
-    /**
-     * Luật nghiệp vụ bắt buộc: Chỉ cho phép sửa đơn hàng khi chưa ở trạng thái 'Đã hoàn tất'.
-     */
     public void update(DonHang dh) {
+        SessionManager.requireRole("QL Studio", "NV tư vấn", "Kế toán");
         DonHang existing = getById(dh.getMaDH());
         if (existing == null) {
             throw new IllegalArgumentException("Không tìm thấy đơn hàng '" + dh.getMaDH() + "'.");
         }
-        if ("Đã hoàn tất".equalsIgnoreCase(existing.getTrangThai())) {
+        if (existing.getTrangThaiEnum() == TrangThaiDonHang.DA_HOAN_TAT) {
             throw new IllegalStateException("Không thể sửa đơn hàng '" + dh.getMaDH() + "' vì đơn đã ở trạng thái 'Đã hoàn tất'.");
         }
         validateDonHang(dh);
@@ -138,7 +151,7 @@ public class DonHangDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Sửa đơn hàng", "Cập nhật đơn hàng " + dh.getMaDH());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "cập nhật đơn hàng");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -150,7 +163,7 @@ public class DonHangDAO {
                     x.setNgayChup(dh.getNgayChup());
                     x.setTongTien(dh.getTongTien());
                     x.setTienCoc(dh.getTienCoc());
-                    x.setTrangThai(dh.getTrangThai());
+                    x.setTrangThaiEnum(dh.getTrangThaiEnum());
                     break;
                 }
             }
@@ -162,12 +175,8 @@ public class DonHangDAO {
         return huyDonHang(maDH, "Hủy theo yêu cầu khách hàng");
     }
 
-    /**
-     * Luật nghiệp vụ bắt buộc (SD Hình 2.20):
-     * - Chỉ cho phép hủy khi trạng thái là 'Chờ chụp' hoặc 'Đã đặt cọc' (chặn 'Đã hoàn tất' / 'Đang chụp').
-     * - Bắt buộc nhập lý do hủy và lưu vết vào nhật ký hệ thống (tbl_AuditLog).
-     */
     public String huyDonHang(String maDH, String lyDo) {
+        SessionManager.requireRole("QL Studio", "NV tư vấn");
         if (ValidationUtil.isBlank(lyDo)) {
             throw new IllegalArgumentException("Vui lòng nhập lý do hủy đơn hàng.");
         }
@@ -175,13 +184,13 @@ public class DonHangDAO {
         if (existing == null) {
             throw new IllegalArgumentException("Không tìm thấy đơn hàng '" + maDH + "'.");
         }
-        String tt = existing.getTrangThai();
-        if ("Đã hoàn tất".equalsIgnoreCase(tt) || "Đang chụp".equalsIgnoreCase(tt)) {
+        TrangThaiDonHang tt = existing.getTrangThaiEnum();
+        if (tt == TrangThaiDonHang.DA_HOAN_TAT || tt == TrangThaiDonHang.DANG_CHUP) {
             throw new IllegalStateException(
-                "Không được phép hủy đơn hàng '" + maDH + "' đang ở trạng thái '" + tt + "'."
+                "Không được phép hủy đơn hàng '" + maDH + "' đang ở trạng thái '" + tt.getLabel() + "'."
             );
         }
-        if ("Đã hủy".equalsIgnoreCase(tt)) {
+        if (tt == TrangThaiDonHang.DA_HUY) {
             throw new IllegalStateException("Đơn hàng '" + maDH + "' đã ở trạng thái 'Đã hủy'.");
         }
 
@@ -195,13 +204,13 @@ public class DonHangDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Hủy đơn hàng", note);
                 return "Đã hủy đơn hàng '" + maDH + "' thành công.";
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "hủy đơn hàng");
             }
         }
         synchronized (DemoDataStore.class) {
             for (DonHang x : DemoDataStore.DON_HANG) {
                 if (x.getMaDH().equalsIgnoreCase(maDH)) {
-                    x.setTrangThai("Đã hủy");
+                    x.setTrangThaiEnum(TrangThaiDonHang.DA_HUY);
                     break;
                 }
             }
@@ -210,7 +219,7 @@ public class DonHangDAO {
         return "Đã hủy đơn hàng '" + maDH + "' thành công.";
     }
 
-    private void validateDonHang(DonHang dh) {
+    public void validateDonHang(DonHang dh) {
         if (ValidationUtil.isBlank(dh.getMaDH()) || ValidationUtil.isBlank(dh.getMaKH())
                 || ValidationUtil.isBlank(dh.getMaPhong()) || ValidationUtil.isBlank(dh.getMaGoi())
                 || dh.getNgayChup() == null) {
@@ -222,5 +231,32 @@ public class DonHangDAO {
         if (dh.getTienCoc() < 0 || dh.getTienCoc() > dh.getTongTien()) {
             throw new IllegalArgumentException("Tiền đặt cọc phải nằm trong khoảng từ 0 đến Tổng tiền đơn hàng.");
         }
+        // Quy tắc nghiệp vụ TC07: khi trạng thái là Đã đặt cọc / Đang chụp / Đã hoàn tất thì tiền cọc tối thiểu 30%
+        TrangThaiDonHang tt = dh.getTrangThaiEnum();
+        if ((tt == TrangThaiDonHang.DA_DAT_COC || tt == TrangThaiDonHang.DANG_CHUP || tt == TrangThaiDonHang.DA_HOAN_TAT)
+                && dh.getTienCoc() * 100L < dh.getTongTien() * 30L) {
+            long minCoc = (dh.getTongTien() * 30L + 99L) / 100L;
+            throw new IllegalArgumentException(
+                "Đơn hàng ở trạng thái '" + tt.getLabel() + "' yêu cầu tiền đặt cọc tối thiểu 30% tổng tiền (>= " + minCoc + " VNĐ)."
+            );
+        }
+    }
+
+    private DonHang mapRow(ResultSet rs) throws SQLException {
+        Timestamp ts = rs.getTimestamp("NgayChup");
+        DonHang dh = new DonHang(
+            rs.getString("MaDH"),
+            rs.getString("MaKH"),
+            rs.getString("MaPhong"),
+            rs.getString("MaGoi"),
+            ts != null ? ts.toLocalDateTime() : LocalDateTime.now(),
+            rs.getLong("TongTien"),
+            rs.getLong("TienCoc"),
+            rs.getNString("TrangThai")
+        );
+        dh.setTenKhachHang(rs.getNString("TenKH"));
+        dh.setTenPhong(rs.getNString("TenPhong"));
+        dh.setTenGoi(rs.getNString("TenGoi"));
+        return dh;
     }
 }

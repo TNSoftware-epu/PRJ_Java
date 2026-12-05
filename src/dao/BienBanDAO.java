@@ -40,7 +40,7 @@ public class BienBanDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải danh sách biên bản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -54,6 +54,7 @@ public class BienBanDAO {
     }
 
     public void insert(BienBan bb) {
+        SessionManager.requireRole("QL Studio", "QL Thiết bị");
         if (ValidationUtil.isBlank(bb.getMaBienBan()) || ValidationUtil.isBlank(bb.getMaNV())
                 || ValidationUtil.isBlank(bb.getNoiDungSuVu())) {
             throw new IllegalArgumentException("Vui lòng nhập đầy đủ Mã biên bản, Nhân viên và Nội dung sự vụ.");
@@ -76,7 +77,7 @@ public class BienBanDAO {
                     "Lập biên bản " + bb.getMaBienBan() + " cho NV " + bb.getMaNV());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "lập biên bản");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -93,6 +94,7 @@ public class BienBanDAO {
     }
 
     public void delete(String maBienBan) {
+        SessionManager.requireRole("QL Studio");
         if (!DBConnection.isDemoMode()) {
             String sql = "DELETE FROM tbl_BienBan WHERE MaBienBan = ?";
             try (Connection conn = DBConnection.getConnection();
@@ -102,7 +104,7 @@ public class BienBanDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Xóa biên bản", "Xóa biên bản " + maBienBan);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "xóa biên bản");
             }
         }
         synchronized (DemoDataStore.class) {

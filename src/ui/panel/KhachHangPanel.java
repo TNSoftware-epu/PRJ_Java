@@ -249,12 +249,12 @@ public class KhachHangPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 12);
         g.anchor = GridBagConstraints.WEST;
 
-        addDetailRow(form, g, 0, "Mã khách hàng:", kh.getMaKH());
-        addDetailRow(form, g, 1, "Họ và tên:", kh.getHoTen());
-        addDetailRow(form, g, 2, "Số điện thoại:", kh.getSdt());
-        addDetailRow(form, g, 3, "Email:", kh.getEmail().isEmpty() ? "(Chưa cập nhật)" : kh.getEmail());
-        addDetailRow(form, g, 4, "Địa chỉ:", kh.getDiaChi().isEmpty() ? "(Chưa cập nhật)" : kh.getDiaChi());
-        addDetailRow(form, g, 5, "Số đơn hàng đã đặt:", soDon + " đơn");
+        UITheme.addDetailRow(form, g, 0, "Mã khách hàng:", kh.getMaKH());
+        UITheme.addDetailRow(form, g, 1, "Họ và tên:", kh.getHoTen());
+        UITheme.addDetailRow(form, g, 2, "Số điện thoại:", kh.getSdt());
+        UITheme.addDetailRow(form, g, 3, "Email:", kh.getEmail());
+        UITheme.addDetailRow(form, g, 4, "Địa chỉ:", kh.getDiaChi());
+        UITheme.addDetailRow(form, g, 5, "Số đơn hàng đã đặt:", soDon + " đơn");
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -278,14 +278,14 @@ public class KhachHangPanel extends JPanel {
 
         final boolean[] existingFound = {false};
 
-        JTextField txtMa = new JTextField(isNew ? "KH0" + (model.getRowCount() + 1) : editing.getMaKH(), 20);
+        JTextField txtMa = new JTextField(isNew ? UITheme.nextCode("KH", model, 0) : editing.getMaKH(), 20);
         txtMa.setEditable(isNew);
         JTextField txtTen = new JTextField(isNew ? "" : editing.getHoTen(), 20);
         JTextField txtSdt = new JTextField(isNew ? "" : editing.getSdt(), 14);
         JTextField txtEmail = new JTextField(isNew ? "" : editing.getEmail(), 20);
         JTextField txtDiaChi = new JTextField(isNew ? "" : editing.getDiaChi(), 20);
 
-        // Nút Kiểm tra SĐT theo luồng SD Hình 2.14 (nếu tồn tại -> nạp KH để cập nhật & tạo đơn)
+        // Nút Kiểm tra SĐT theo luồng SD Hình 2.13 (nếu tồn tại -> nạp KH để cập nhật & tạo đơn)
         JPanel sdtRow = new JPanel(new BorderLayout(6, 0));
         sdtRow.setOpaque(false);
         sdtRow.add(txtSdt, BorderLayout.CENTER);
@@ -313,10 +313,10 @@ public class KhachHangPanel extends JPanel {
             sdtRow.add(btnCheckSdt, BorderLayout.EAST);
         }
 
-        // Khu vực tùy chọn Tạo kèm đơn hàng ngay (khớp SD Hình 2.14)
         JCheckBox chkOrder = new JCheckBox("Tạo kèm đơn hàng ngay cho khách hàng này");
         chkOrder.setBackground(Color.WHITE);
-        JTextField txtMaDH = new JTextField("DH0" + (donHangDAO.getAll().size() + 1), 18);
+        List<String> existingDhIds = donHangDAO.getAll().stream().map(DonHang::getMaDH).toList();
+        JTextField txtMaDH = new JTextField(UITheme.nextCode("DH", existingDhIds), 18);
         List<GoiChup> gcList = goiChupDAO.getAll();
         JComboBox<GoiChup> cboGoi = new JComboBox<>(gcList.toArray(new GoiChup[0]));
         List<PhongConcept> pcList = phongDAO.getAll();
@@ -330,11 +330,11 @@ public class KhachHangPanel extends JPanel {
         GridBagConstraints og = new GridBagConstraints();
         og.insets = new Insets(4, 6, 4, 6);
         og.anchor = GridBagConstraints.WEST;
-        addFormRow(orderPanel, og, 0, "Mã đơn hàng:", txtMaDH);
-        addFormRow(orderPanel, og, 1, "Gói chụp:", cboGoi);
-        addFormRow(orderPanel, og, 2, "Phòng Concept:", cboPhong);
-        addFormRow(orderPanel, og, 3, "Ngày chụp (yyyy-MM-dd HH:mm):", txtNgayChup);
-        addFormRow(orderPanel, og, 4, "Tiền đặt cọc (VNĐ):", spnCoc);
+        UITheme.addFormRow(orderPanel, og, 0, "Mã đơn hàng:", txtMaDH);
+        UITheme.addFormRow(orderPanel, og, 1, "Gói chụp:", cboGoi);
+        UITheme.addFormRow(orderPanel, og, 2, "Phòng Concept:", cboPhong);
+        UITheme.addFormRow(orderPanel, og, 3, "Ngày chụp (yyyy-MM-dd HH:mm):", txtNgayChup);
+        UITheme.addFormRow(orderPanel, og, 4, "Tiền đặt cọc (VNĐ):", spnCoc);
         orderPanel.setVisible(false);
 
         chkOrder.addActionListener(e -> {
@@ -349,11 +349,11 @@ public class KhachHangPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã khách hàng:", txtMa);
-        addFormRow(form, g, 1, "Số điện thoại:", sdtRow);
-        addFormRow(form, g, 2, "Họ và tên:", txtTen);
-        addFormRow(form, g, 3, "Email:", txtEmail);
-        addFormRow(form, g, 4, "Địa chỉ:", txtDiaChi);
+        UITheme.addFormRow(form, g, 0, "Mã khách hàng:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Số điện thoại:", sdtRow);
+        UITheme.addFormRow(form, g, 2, "Họ và tên:", txtTen);
+        UITheme.addFormRow(form, g, 3, "Email:", txtEmail);
+        UITheme.addFormRow(form, g, 4, "Địa chỉ:", txtDiaChi);
 
         if (isNew) {
             g.gridx = 0; g.gridy = 5; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
@@ -376,21 +376,21 @@ public class KhachHangPanel extends JPanel {
                     txtEmail.getText().trim(),
                     txtDiaChi.getText().trim()
                 );
-                if (isNew && !existingFound[0]) {
-                    khachHangDAO.insert(kh);
-                } else {
-                    khachHangDAO.update(kh);
-                }
                 if (isNew && chkOrder.isSelected()) {
                     GoiChup gc = (GoiChup) cboGoi.getSelectedItem();
                     PhongConcept pc = (PhongConcept) cboPhong.getSelectedItem();
                     LocalDateTime ngay = LocalDateTime.parse(txtNgayChup.getText().trim(), INPUT_DT_FMT);
                     long coc = ((Number) spnCoc.getValue()).longValue();
                     String tt = coc > 0 ? "Đã đặt cọc" : "Chờ chụp";
-                    donHangDAO.insert(new DonHang(
+                    DonHang dh = new DonHang(
                         txtMaDH.getText().trim(), kh.getMaKH(), pc.getMaPhong(), gc.getMaGoi(),
                         ngay, gc.getGiaGoi(), coc, tt
-                    ));
+                    );
+                    khachHangDAO.saveWithOrder(kh, !existingFound[0], dh);
+                } else if (isNew && !existingFound[0]) {
+                    khachHangDAO.insert(kh);
+                } else {
+                    khachHangDAO.update(kh);
                 }
                 loadData();
                 JOptionPane.showMessageDialog(dlg, "Lưu thông tin khách hàng thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
@@ -425,30 +425,5 @@ public class KhachHangPanel extends JPanel {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Không thể xóa khách hàng", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridwidth = 1;
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
-    }
-
-    private void addDetailRow(JPanel panel, GridBagConstraints g, int row, String label, String value) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel l = new JLabel(label);
-        l.setFont(UITheme.FONT_BOLD);
-        l.setForeground(UITheme.MUTED_TEXT);
-        panel.add(l, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        JLabel v = new JLabel(value);
-        v.setFont(UITheme.FONT_REGULAR);
-        panel.add(v, g);
     }
 }

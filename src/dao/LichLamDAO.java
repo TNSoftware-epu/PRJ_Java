@@ -12,7 +12,6 @@ import java.util.List;
 
 /**
  * DAO phân hệ Quản lý Lịch làm (tbl_LichLam).
- * Hỗ trợ lọc theo nhân viên/ngày, kiểm tra trùng ca làm và duyệt đổi ca.
  */
 public class LichLamDAO {
 
@@ -58,7 +57,7 @@ public class LichLamDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "lọc lịch làm việc");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -75,9 +74,6 @@ public class LichLamDAO {
         }
     }
 
-    /**
-     * Luật nghiệp vụ bắt buộc: Kiểm tra trùng ca làm của cùng nhân viên trong cùng NgayLam và CaLam.
-     */
     public boolean isTrungCa(String maNV, LocalDate ngayLam, String caLam, String excludeMaLich) {
         if (!DBConnection.isDemoMode()) {
             String sql = "SELECT COUNT(1) FROM tbl_LichLam " +
@@ -93,7 +89,7 @@ public class LichLamDAO {
                     return rs.next() && rs.getInt(1) > 0;
                 }
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "kiểm tra trùng ca làm");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -107,6 +103,7 @@ public class LichLamDAO {
     }
 
     public void insert(LichLam ll) {
+        SessionManager.requireRole("QL Studio", "NV tư vấn");
         validateLichLam(ll, null);
         String doiCa = ValidationUtil.isBlank(ll.getTrangThaiDoiCa()) ? "Không" : ll.getTrangThaiDoiCa();
         if (!DBConnection.isDemoMode()) {
@@ -124,7 +121,7 @@ public class LichLamDAO {
                     "Phân công " + ll.getMaNV() + " ngày " + ll.getNgayLam() + " (" + ll.getCaLam() + ")");
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "thêm lịch làm");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -141,6 +138,7 @@ public class LichLamDAO {
     }
 
     public void update(LichLam ll) {
+        SessionManager.requireRole("QL Studio", "NV tư vấn");
         validateLichLam(ll, ll.getMaLich());
         if (!DBConnection.isDemoMode()) {
             String sql = "UPDATE tbl_LichLam SET MaNV = ?, MaDH = ?, NgayLam = ?, CaLam = ?, TrangThaiDoiCa = ? WHERE MaLich = ?";
@@ -156,7 +154,7 @@ public class LichLamDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Sửa lịch làm", "Cập nhật lịch " + ll.getMaLich());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "cập nhật lịch làm");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -176,6 +174,7 @@ public class LichLamDAO {
     }
 
     public void delete(String maLich) {
+        SessionManager.requireRole("QL Studio");
         if (!DBConnection.isDemoMode()) {
             String sql = "DELETE FROM tbl_LichLam WHERE MaLich = ?";
             try (Connection conn = DBConnection.getConnection();
@@ -185,7 +184,7 @@ public class LichLamDAO {
                 auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Xóa lịch làm", "Xóa lịch làm " + maLich);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "xóa lịch làm");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -194,10 +193,8 @@ public class LichLamDAO {
         auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Xóa lịch làm", "Xóa lịch làm " + maLich);
     }
 
-    /**
-     * Duyệt yêu cầu đổi ca: chuyển TrangThaiDoiCa từ 'Chờ duyệt' sang 'Đã duyệt' hoặc 'Từ chối'.
-     */
     public void duyetDoiCa(String maLich, String trangThaiMoi) {
+        SessionManager.requireRole("QL Studio");
         if (!"Đã duyệt".equals(trangThaiMoi) && !"Từ chối".equals(trangThaiMoi)) {
             throw new IllegalArgumentException("Trạng thái duyệt đổi ca phải là 'Đã duyệt' hoặc 'Từ chối'.");
         }
@@ -212,7 +209,7 @@ public class LichLamDAO {
                     "Lịch " + maLich + " -> " + trangThaiMoi);
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "duyệt đổi ca");
             }
         }
         synchronized (DemoDataStore.class) {

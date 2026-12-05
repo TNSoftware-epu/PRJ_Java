@@ -232,12 +232,12 @@ public class GoiChupPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 12);
         g.anchor = GridBagConstraints.WEST;
 
-        addDetailRow(form, g, 0, "Mã gói chụp:", goi.getMaGoi());
-        addDetailRow(form, g, 1, "Tên gói dịch vụ:", goi.getTenGoi());
-        addDetailRow(form, g, 2, "Giá niêm yết:", FormatUtil.formatVnd(goi.getGiaGoi()));
-        addDetailRow(form, g, 3, "Số ảnh chỉnh sửa:", goi.getSoAnhChinhSua() + " ảnh");
-        addDetailRow(form, g, 4, "Trạng thái kinh doanh:", goi.getTrangThai());
-        addDetailRow(form, g, 5, "Tình trạng đơn hàng:", used ? "Đã phát sinh đơn hàng (chỉ chuyển Ngừng sử dụng khi xóa)" : "Chưa có đơn hàng (có thể xóa trực tiếp)");
+        UITheme.addDetailRow(form, g, 0, "Mã gói chụp:", goi.getMaGoi());
+        UITheme.addDetailRow(form, g, 1, "Tên gói dịch vụ:", goi.getTenGoi());
+        UITheme.addDetailRow(form, g, 2, "Giá niêm yết:", FormatUtil.formatVnd(goi.getGiaGoi()));
+        UITheme.addDetailRow(form, g, 3, "Số ảnh chỉnh sửa:", goi.getSoAnhChinhSua() + " ảnh");
+        UITheme.addDetailRow(form, g, 4, "Trạng thái kinh doanh:", goi.getTrangThai());
+        UITheme.addDetailRow(form, g, 5, "Tình trạng đơn hàng:", used ? "Đã phát sinh đơn hàng (chỉ chuyển Ngừng sử dụng khi xóa)" : "Chưa có đơn hàng (có thể xóa trực tiếp)");
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -259,7 +259,7 @@ public class GoiChupPanel extends JPanel {
         JDialog dlg = new JDialog(owner, isNew ? "Thêm gói chụp mới" : "Cập nhật gói chụp — " + editing.getMaGoi(), Dialog.ModalityType.APPLICATION_MODAL);
         dlg.setResizable(false);
 
-        JTextField txtMa = new JTextField(isNew ? "G0" + (model.getRowCount() + 1) : editing.getMaGoi(), 22);
+        JTextField txtMa = new JTextField(isNew ? UITheme.nextCode("G", model, 0) : editing.getMaGoi(), 22);
         txtMa.setEditable(isNew);
         JTextField txtTen = new JTextField(isNew ? "" : editing.getTenGoi(), 22);
         JSpinner spnGia = new JSpinner(new SpinnerNumberModel(isNew ? 1_500_000L : editing.getGiaGoi(), 100_000L, 500_000_000L, 100_000L));
@@ -274,11 +274,11 @@ public class GoiChupPanel extends JPanel {
         g.insets = new Insets(6, 4, 6, 8);
         g.anchor = GridBagConstraints.WEST;
 
-        addFormRow(form, g, 0, "Mã gói chụp:", txtMa);
-        addFormRow(form, g, 1, "Tên gói chụp:", txtTen);
-        addFormRow(form, g, 2, "Giá gói (VNĐ):", spnGia);
-        addFormRow(form, g, 3, "Số ảnh chỉnh sửa:", spnAnh);
-        addFormRow(form, g, 4, "Trạng thái:", cboTT);
+        UITheme.addFormRow(form, g, 0, "Mã gói chụp:", txtMa);
+        UITheme.addFormRow(form, g, 1, "Tên gói chụp:", txtTen);
+        UITheme.addFormRow(form, g, 2, "Giá gói (VNĐ):", spnGia);
+        UITheme.addFormRow(form, g, 3, "Số ảnh chỉnh sửa:", spnAnh);
+        UITheme.addFormRow(form, g, 4, "Trạng thái:", cboTT);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -328,27 +328,5 @@ public class GoiChupPanel extends JPanel {
         JOptionPane.showMessageDialog(this, resultMsg, "Kết quả xử lý", JOptionPane.INFORMATION_MESSAGE);
     }
 
-    private void addFormRow(JPanel panel, GridBagConstraints g, int row, String label, JComponent comp) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel lbl = new JLabel(label);
-        lbl.setFont(UITheme.FONT_BOLD);
-        panel.add(lbl, g);
 
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        comp.setFont(UITheme.FONT_REGULAR);
-        panel.add(comp, g);
-    }
-
-    private void addDetailRow(JPanel panel, GridBagConstraints g, int row, String label, String value) {
-        g.gridx = 0; g.gridy = row; g.fill = GridBagConstraints.NONE; g.weightx = 0;
-        JLabel l = new JLabel(label);
-        l.setFont(UITheme.FONT_BOLD);
-        l.setForeground(UITheme.MUTED_TEXT);
-        panel.add(l, g);
-
-        g.gridx = 1; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1;
-        JLabel v = new JLabel(value);
-        v.setFont(UITheme.FONT_REGULAR);
-        panel.add(v, g);
-    }
 }

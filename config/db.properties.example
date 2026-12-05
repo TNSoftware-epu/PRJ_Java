@@ -1,0 +1,6 @@
+# Sao chép file này thành config/db.properties và điền thông tin SQL Server của máy bạn
+db.host=localhost
+db.port=1433
+db.name=QuanLyStudio
+db.user=sa
+db.password=YOUR_SQL_PASSWORD_HERE

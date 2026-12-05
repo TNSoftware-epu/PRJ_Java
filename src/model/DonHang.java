@@ -10,7 +10,7 @@ public class DonHang {
     private LocalDateTime ngayChup;
     private long tongTien;
     private long tienCoc;
-    private String trangThai;
+    private TrangThaiDonHang trangThaiEnum = TrangThaiDonHang.CHO_CHUP;
 
     // Các trường hiển thị mở rộng khi JOIN bảng
     private String tenKhachHang;
@@ -22,6 +22,11 @@ public class DonHang {
 
     public DonHang(String maDH, String maKH, String maPhong, String maGoi,
                    LocalDateTime ngayChup, long tongTien, long tienCoc, String trangThai) {
+        this(maDH, maKH, maPhong, maGoi, ngayChup, tongTien, tienCoc, TrangThaiDonHang.fromLabel(trangThai));
+    }
+
+    public DonHang(String maDH, String maKH, String maPhong, String maGoi,
+                   LocalDateTime ngayChup, long tongTien, long tienCoc, TrangThaiDonHang trangThai) {
         this.maDH = maDH;
         this.maKH = maKH;
         this.maPhong = maPhong;
@@ -29,7 +34,7 @@ public class DonHang {
         this.ngayChup = ngayChup;
         this.tongTien = tongTien;
         this.tienCoc = tienCoc;
-        this.trangThai = trangThai;
+        this.trangThaiEnum = trangThai != null ? trangThai : TrangThaiDonHang.CHO_CHUP;
     }
 
     public String getMaDH() { return maDH; }
@@ -53,8 +58,13 @@ public class DonHang {
     public long getTienCoc() { return tienCoc; }
     public void setTienCoc(long tienCoc) { this.tienCoc = tienCoc; }
 
-    public String getTrangThai() { return trangThai; }
-    public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
+    public String getTrangThai() { return trangThaiEnum.getLabel(); }
+    public void setTrangThai(String trangThai) { this.trangThaiEnum = TrangThaiDonHang.fromLabel(trangThai); }
+
+    public TrangThaiDonHang getTrangThaiEnum() { return trangThaiEnum; }
+    public void setTrangThaiEnum(TrangThaiDonHang trangThai) {
+        this.trangThaiEnum = trangThai != null ? trangThai : TrangThaiDonHang.CHO_CHUP;
+    }
 
     public String getTenKhachHang() { return tenKhachHang; }
     public void setTenKhachHang(String tenKhachHang) { this.tenKhachHang = tenKhachHang; }

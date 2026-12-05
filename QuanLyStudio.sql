@@ -2,7 +2,7 @@
 -- HỆ THỐNG QUẢN LÝ STUDIO CHỤP ẢNH - AURA MEDIA STUDIO
 -- CSDL: Microsoft SQL Server 2022 (T-SQL)
 -- Mật khẩu mặc định cho tất cả tài khoản mẫu: Studio@123
--- SHA-256('Studio@123') = e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf
+-- Băm bằng PBKDF2WithHmacSHA256 (65.536 vòng lặp + salt 16 byte ngẫu nhiên riêng cho từng tài khoản)
 -- ============================================================================
 
 IF NOT EXISTS (SELECT name FROM sys.databases WHERE name = N'QuanLyStudio')
@@ -33,11 +33,13 @@ GO
 CREATE TABLE tbl_NhanVien (
     MaNV        VARCHAR(20)     NOT NULL,
     HoTen       NVARCHAR(100)   NOT NULL,
+    CCCD        VARCHAR(12)     NOT NULL,
     ChucVu      NVARCHAR(50)    NOT NULL,
     SDT         VARCHAR(15)     NOT NULL,
     NgayCong    INT             NOT NULL DEFAULT 0,
     TrangThai   NVARCHAR(30)    NOT NULL DEFAULT N'Đang làm việc',
     CONSTRAINT PK_tbl_NhanVien PRIMARY KEY (MaNV),
+    CONSTRAINT UQ_NhanVien_CCCD UNIQUE (CCCD),
     CONSTRAINT CK_NhanVien_NgayCong CHECK (NgayCong >= 0)
 );
 GO
@@ -46,7 +48,7 @@ CREATE TABLE tbl_TaiKhoan (
     MaTK        VARCHAR(20)     NOT NULL,
     MaNV        VARCHAR(20)     NOT NULL,
     TenDangNhap VARCHAR(50)     NOT NULL,
-    MatKhauHash VARCHAR(100)    NOT NULL,
+    MatKhauHash VARCHAR(150)    NOT NULL,
     VaiTro      NVARCHAR(30)    NOT NULL,
     TrangThai   NVARCHAR(20)    NOT NULL DEFAULT N'Hoạt động',
     CONSTRAINT PK_tbl_TaiKhoan PRIMARY KEY (MaTK),
@@ -145,6 +147,7 @@ CREATE TABLE tbl_AuditLog (
 GO
 
 -- Chỉ mục tối ưu tra cứu
+CREATE NONCLUSTERED INDEX IX_NhanVien_CCCD   ON tbl_NhanVien(CCCD);
 CREATE NONCLUSTERED INDEX IX_KhachHang_SDT   ON tbl_KhachHang(SDT);
 CREATE NONCLUSTERED INDEX IX_DonHang_Ngay    ON tbl_DonHang(NgayChup);
 CREATE NONCLUSTERED INDEX IX_LichLam_NV_Ngay ON tbl_LichLam(MaNV, NgayLam, CaLam);
@@ -154,19 +157,19 @@ GO
 -- DỮ LIỆU MẪU (MOCK DATA)
 -- ============================================================================
 
-INSERT INTO tbl_NhanVien (MaNV, HoTen, ChucVu, SDT, NgayCong, TrangThai) VALUES
-('NV01', N'Nguyễn Hoàng Nam', N'Quản lý Studio',  '0912345678', 26, N'Đang làm việc'),
-('NV02', N'Trần Minh Anh',    N'NV tư vấn',       '0987654321', 25, N'Đang làm việc'),
-('NV03', N'Lê Quốc Duy',      N'Thợ chụp chính',  '0934567890', 24, N'Đang làm việc'),
-('NV04', N'Phạm Khánh Linh',  N'Kế toán',         '0978123456', 26, N'Đang làm việc'),
-('NV05', N'Hoàng Anh Tuấn',   N'QL Thiết bị',     '0965432198', 22, N'Đang làm việc');
+INSERT INTO tbl_NhanVien (MaNV, HoTen, CCCD, ChucVu, SDT, NgayCong, TrangThai) VALUES
+('NV01', N'Nguyễn Hoàng Nam', '001095001234', N'Quản lý Studio',  '0912345678', 26, N'Đang làm việc'),
+('NV02', N'Trần Minh Anh',    '001198002345', N'NV tư vấn',       '0987654321', 25, N'Đang làm việc'),
+('NV03', N'Lê Quốc Duy',      '001097003456', N'Thợ chụp chính',  '0934567890', 24, N'Đang làm việc'),
+('NV04', N'Phạm Khánh Linh',  '001199004567', N'Kế toán',         '0978123456', 26, N'Đang làm việc'),
+('NV05', N'Hoàng Anh Tuấn',   '001096005678', N'QL Thiết bị',     '0965432198', 22, N'Đang làm việc');
 
 INSERT INTO tbl_TaiKhoan (MaTK, MaNV, TenDangNhap, MatKhauHash, VaiTro, TrangThai) VALUES
-('TK01', 'NV01', 'ql_studio',  'e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf', N'QL Studio',   N'Hoạt động'),
-('TK02', 'NV02', 'tv_minhanh', 'e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf', N'NV tư vấn',   N'Hoạt động'),
-('TK03', 'NV03', 'photo_duy',  'e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf', N'Thợ chụp',    N'Hoạt động'),
-('TK04', 'NV04', 'kt_linh',    'e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf', N'Kế toán',     N'Hoạt động'),
-('TK05', 'NV05', 'tb_tuan',    'e7c7f409f09e7d9adc3997433867d1fe1ce0cc78d65b4e1396d67f6c14e8ddcf', N'QL Thiết bị', N'Bị khóa');
+('TK01', 'NV01', 'ql_studio',  'pbkdf2$65536$lMtzT6fpRSUZ81mbgtpqLQ==$0dzqOCBVlOoKmKP6D1NkzYVewdhLdAwaZfGFa2Acy+w=', N'QL Studio',   N'Hoạt động'),
+('TK02', 'NV02', 'tv_minhanh', 'pbkdf2$65536$7yW8AHq8ok0pWCAOHapMNw==$6ppizdI1B+wF5a8ymgyTXeIWbKZAvztcxxsaFm0U2lc=', N'NV tư vấn',   N'Hoạt động'),
+('TK03', 'NV03', 'photo_duy',  'pbkdf2$65536$TnkdpUufb/W2iQrFzhv/CA==$UP0w4dyJF7zVvNN3ssikCKyPaIDDL6DXV7OqFnI4R9I=', N'Thợ chụp',    N'Hoạt động'),
+('TK04', 'NV04', 'kt_linh',    'pbkdf2$65536$apljoY+JalrAA972G/eF/A==$wrGu3vfhxOexP3gLyiGScOr0oMl0KhE+NGorC0N2/ps=', N'Kế toán',     N'Hoạt động'),
+('TK05', 'NV05', 'tb_tuan',    'pbkdf2$65536$mLswi1J1QdamrMZP4JnKRg==$G5jjDQKd2NQpS8eHKjWkDgzN/xZ3jji/BxaylA0W5f0=', N'QL Thiết bị', N'Bị khóa');
 
 INSERT INTO tbl_BienBan (MaBienBan, MaNV, NoiDungSuVu, ChiPhiBoiThuong, NgayLap) VALUES
 ('BB01', 'NV03', N'Làm vỡ chóa đèn Godox SL60W trong ca chụp chiều', 450000, '2026-04-12'),

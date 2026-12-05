@@ -11,7 +11,6 @@ import java.util.List;
 
 /**
  * DAO phân hệ Quản lý Dịch vụ / Gói chụp (tbl_GoiChup).
- * Kiểm tra trùng TenGoi, giá > 0, và chuyển 'Ngừng sử dụng' thay vì xóa cứng nếu gói đã có đơn hàng.
  */
 public class GoiChupDAO {
 
@@ -35,7 +34,7 @@ public class GoiChupDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải danh sách gói chụp");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -55,7 +54,7 @@ public class GoiChupDAO {
                     return rs.next() && rs.getInt(1) > 0;
                 }
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "kiểm tra trùng tên gói chụp");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -76,7 +75,7 @@ public class GoiChupDAO {
                     return rs.next() && rs.getInt(1) > 0;
                 }
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "kiểm tra gói chụp trong đơn hàng");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -85,6 +84,7 @@ public class GoiChupDAO {
     }
 
     public void insert(GoiChup goi) {
+        SessionManager.requireRole("QL Studio");
         validateGoiChup(goi, null);
         String tt = ValidationUtil.isBlank(goi.getTrangThai()) ? "Đang kinh doanh" : goi.getTrangThai();
         if (!DBConnection.isDemoMode()) {
@@ -101,7 +101,7 @@ public class GoiChupDAO {
                     "Thêm gói " + goi.getMaGoi() + " - " + goi.getTenGoi());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "thêm gói chụp");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -117,6 +117,7 @@ public class GoiChupDAO {
     }
 
     public void update(GoiChup goi) {
+        SessionManager.requireRole("QL Studio");
         validateGoiChup(goi, goi.getMaGoi());
         if (!DBConnection.isDemoMode()) {
             String sql = "UPDATE tbl_GoiChup SET TenGoi = ?, GiaGoi = ?, SoAnhChinhSua = ?, TrangThai = ? WHERE MaGoi = ?";
@@ -132,7 +133,7 @@ public class GoiChupDAO {
                     "Cập nhật gói " + goi.getMaGoi() + " - " + goi.getTenGoi());
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "cập nhật gói chụp");
             }
         }
         synchronized (DemoDataStore.class) {
@@ -150,13 +151,8 @@ public class GoiChupDAO {
             "Cập nhật gói " + goi.getMaGoi() + " - " + goi.getTenGoi());
     }
 
-    /**
-     * Luật nghiệp vụ bắt buộc:
-     * - Nếu gói đã phát sinh đơn hàng trong tbl_DonHang -> KHÔNG xóa cứng, tự động chuyển TrangThai = N'Ngừng sử dụng'.
-     * - Nếu gói chưa từng được sử dụng -> xóa cứng khỏi CSDL.
-     * @return Thông báo kết quả rõ ràng để UI hiển thị cho người dùng.
-     */
     public String xoaHoacNgungSuDung(String maGoi) {
+        SessionManager.requireRole("QL Studio");
         boolean used = isUsedInOrders(maGoi);
         if (used) {
             if (!DBConnection.isDemoMode()) {
@@ -169,7 +165,7 @@ public class GoiChupDAO {
                         "Gói " + maGoi + " đã có đơn hàng -> chuyển trạng thái Ngừng sử dụng");
                     return "Gói chụp '" + maGoi + "' đã được sử dụng trong đơn hàng nên hệ thống tự động chuyển sang trạng thái 'Ngừng sử dụng'.";
                 } catch (SQLException ex) {
-                    DBConnection.setDemoMode(true);
+                    throw DBConnection.translateSqlException(ex, "ngừng sử dụng gói chụp");
                 }
             }
             synchronized (DemoDataStore.class) {
@@ -193,7 +189,7 @@ public class GoiChupDAO {
                     auditLogDAO.ghiLog(SessionManager.getCurrentUsername(), "Xóa gói chụp", "Xóa gói chưa sử dụng: " + maGoi);
                     return "Đã xóa gói chụp '" + maGoi + "' thành công.";
                 } catch (SQLException ex) {
-                    DBConnection.setDemoMode(true);
+                    throw DBConnection.translateSqlException(ex, "xóa gói chụp");
                 }
             }
             synchronized (DemoDataStore.class) {

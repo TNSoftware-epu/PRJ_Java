@@ -10,7 +10,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * DAO quản lý Nhật ký hoạt động người dùng (tbl_AuditLog) với Fallback In-Memory.
+ * DAO quản lý Nhật ký hoạt động người dùng (tbl_AuditLog).
  */
 public class AuditLogDAO {
 
@@ -25,7 +25,9 @@ public class AuditLogDAO {
                 ps.executeUpdate();
                 return;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                // Ghi log phụ không được làm mất chế độ SQL Server thật
+                System.err.println("[AuditLog] Không ghi được nhật ký vào SQL Server: " + ex.getMessage());
+                return;
             }
         }
         synchronized (DemoDataStore.class) {
@@ -55,7 +57,7 @@ public class AuditLogDAO {
                 }
                 return list;
             } catch (SQLException ex) {
-                DBConnection.setDemoMode(true);
+                throw DBConnection.translateSqlException(ex, "tải nhật ký hệ thống");
             }
         }
         synchronized (DemoDataStore.class) {

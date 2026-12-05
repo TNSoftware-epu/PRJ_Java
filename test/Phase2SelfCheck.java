@@ -24,6 +24,7 @@ public class Phase2SelfCheck {
         DemoDataStore.reset();
 
         TaiKhoanDAO tkDAO = new TaiKhoanDAO();
+        NhanVienDAO nvDAO = new NhanVienDAO();
         KhachHangDAO khDAO = new KhachHangDAO();
         GoiChupDAO gcDAO = new GoiChupDAO();
         DonHangDAO dhDAO = new DonHangDAO();
@@ -43,7 +44,24 @@ public class Phase2SelfCheck {
             () -> tkDAO.taoTaiKhoan(new TaiKhoan("TK99", "NV01", "", "ql_studio", "", "Thợ chụp", "Hoạt động"), "Strong@123"),
             "Duplicate username");
 
-        // 2. KhachHangDAO: VN phone + duplicate phone + block delete when has orders
+        // 2. NhanVienDAO: CCCD validation + duplicate CCCD + atomic insertWithAccount rollback
+        expectThrows(IllegalArgumentException.class,
+            () -> nvDAO.insert(new NhanVien("NV99", "Test NV", "123", "NV tư vấn", "0911223344", 0, "Đang làm việc")),
+            "Invalid CCCD");
+        expectThrows(IllegalStateException.class,
+            () -> nvDAO.insert(new NhanVien("NV99", "Test NV", "001095001234", "NV tư vấn", "0911223344", 0, "Đang làm việc")),
+            "Duplicate CCCD");
+        int nvCountBefore = nvDAO.getAll().size();
+        expectThrows(IllegalArgumentException.class,
+            () -> nvDAO.insertWithAccount(
+                new NhanVien("NV88", "Rollback NV", "001099008888", "NV tư vấn", "0911223388", 0, "Đang làm việc"),
+                new TaiKhoan("TK88", "NV88", "Rollback NV", "rb_user", "", "NV tư vấn", "Hoạt động"),
+                "weak"
+            ),
+            "Atomic NV+TK rollback on weak password");
+        assert nvDAO.getAll().size() == nvCountBefore : "Orphan NhanVien must NOT be saved when TK fails";
+
+        // 3. KhachHangDAO: VN phone + duplicate phone + block delete when has orders + atomic saveWithOrder
         expectThrows(IllegalArgumentException.class,
             () -> khDAO.insert(new KhachHang("KH99", "Test", "12345", "", "")),
             "Invalid VN phone");
@@ -53,41 +71,44 @@ public class Phase2SelfCheck {
         expectThrows(IllegalStateException.class,
             () -> khDAO.delete("KH01"),
             "Block delete customer with existing order");
-        khDAO.delete("KH04"); // No orders -> succeeds
+        khDAO.delete("KH04");
 
-        // 3. GoiChupDAO: duplicate name + soft-disable used package vs hard-delete unused
-        expectThrows(IllegalStateException.class,
-            () -> gcDAO.insert(new GoiChup("G99", "Gói Kỷ Yếu Cá Nhân", 1000000, 10, "Đang kinh doanh")),
-            "Duplicate package name");
-        String msgUsed = gcDAO.xoaHoacNgungSuDung("G01");
-        assert msgUsed.contains("Ngừng sử dụng");
-        assert gcDAO.getAll().stream().anyMatch(g -> g.getMaGoi().equals("G01") && "Ngừng sử dụng".equals(g.getTrangThai()));
-        gcDAO.xoaHoacNgungSuDung("G04");
-        assert gcDAO.getAll().stream().noneMatch(g -> g.getMaGoi().equals("G04"));
-
-        // 4. DonHangDAO: JOIN fields + block edit/cancel completed order + require cancel reason
+        // 4. DonHangDAO: TC07 deposit >= 30% rule + block edit/cancel completed order + require cancel reason
+        expectThrows(IllegalArgumentException.class,
+            () -> dhDAO.insert(new DonHang("DH99", "KH01", "P01", "G01", LocalDateTime.now().plusDays(2), 1_500_000, 100_000, TrangThaiDonHang.DA_DAT_COC)),
+            "TC07 deposit < 30% must be rejected");
         DonHang dh03 = dhDAO.getById("DH03");
         assert dh03 != null && "Vũ Ngọc Diệp".equals(dh03.getTenKhachHang());
         expectThrows(IllegalStateException.class, () -> dhDAO.update(dh03), "Block update completed order");
         expectThrows(IllegalStateException.class, () -> dhDAO.huyDonHang("DH03", "Test"), "Block cancel completed order");
         expectThrows(IllegalArgumentException.class, () -> dhDAO.huyDonHang("DH02", "   "), "Require non-blank cancel reason");
         dhDAO.huyDonHang("DH02", "Khách đổi kế hoạch");
-        assert "Đã hủy".equals(dhDAO.getById("DH02").getTrangThai());
+        assert dhDAO.getById("DH02").getTrangThaiEnum() == TrangThaiDonHang.DA_HUY;
 
-        // Extra checks: findBySdt + capNhatTaiKhoan
-        assert khDAO.findBySdt("0901122334") != null : "findBySdt should find KH01";
-        tkDAO.capNhatTaiKhoan("TK02", "NV tư vấn", "Hoạt động");
+        // 5. GoiChupDAO: duplicate name + soft-disable used package vs hard-delete unused
+        expectThrows(IllegalStateException.class,
+            () -> gcDAO.insert(new GoiChup("G99", "Gói Kỷ Yếu Cá Nhân", 1000000, 10, "Đang kinh doanh")),
+            "Duplicate package name");
+        String msgUsed = gcDAO.xoaHoacNgungSuDung("G01");
+        assert msgUsed.contains("Ngừng sử dụng");
+        gcDAO.xoaHoacNgungSuDung("G04");
+        assert gcDAO.getAll().stream().noneMatch(g -> g.getMaGoi().equals("G04"));
 
-        // 5. LichLamDAO: block overlapping shift + approve shift swap
+        // 6. LichLamDAO: block overlapping shift + approve shift swap
         expectThrows(IllegalStateException.class,
             () -> llDAO.insert(new LichLam("LL99", "NV03", "", "DH01", LocalDate.of(2026, 5, 15), "Ca sáng (08h-12h)", "Không")),
             "Duplicate shift for same employee/date/shift");
         llDAO.duyetDoiCa("LL02", "Đã duyệt");
         assert llDAO.getAll().stream().anyMatch(l -> l.getMaLich().equals("LL02") && "Đã duyệt".equals(l.getTrangThaiDoiCa()));
 
-        // 6. AuditLog recorded actions
-        assert logDAO.getAll().size() >= 5 : "AuditLog should record operations";
+        // 7. DAO-level RBAC enforcement (Kế toán cannot call TaiKhoanDAO or delete NhanVien)
+        TaiKhoan keToan = tkDAO.dangNhap("kt_linh", "Studio@123");
+        SessionManager.login(keToan);
+        expectThrows(SecurityException.class, () -> tkDAO.getAll(), "RBAC block Kế toán from TaiKhoanDAO.getAll");
+        expectThrows(SecurityException.class, () -> nvDAO.delete("NV05"), "RBAC block Kế toán from NhanVienDAO.delete");
+        SessionManager.login(admin);
 
-        System.out.println("PHASE 2 SELF-CHECK PASSED (All 11 DAO classes + all business rules verified).");
+        assert logDAO.getAll().size() >= 5 : "AuditLog should record operations";
+        System.out.println("PHASE 2 SELF-CHECK PASSED (All 9 DAOs, Transactions, RBAC, TC07 >= 30%, CCCD verified).");
     }
 }

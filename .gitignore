@@ -5,6 +5,7 @@ target/
 .idea/
 .vscode/
 .vs/
+config/db.properties
 *.iml
 *.log
 .DS_Store

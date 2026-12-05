@@ -1,9 +1,6 @@
 package model;
 
-public class KhachHang {
-    private String maKH;
-    private String hoTen;
-    private String sdt;
+public class KhachHang extends Nguoi {
     private String email;
     private String diaChi;
 
@@ -11,21 +8,16 @@ public class KhachHang {
     }
 
     public KhachHang(String maKH, String hoTen, String sdt, String email, String diaChi) {
-        this.maKH = maKH;
-        this.hoTen = hoTen;
-        this.sdt = sdt;
+        super(maKH, hoTen, sdt);
         this.email = email;
         this.diaChi = diaChi;
     }
 
-    public String getMaKH() { return maKH; }
-    public void setMaKH(String maKH) { this.maKH = maKH; }
+    public String getMaKH() { return maDinhDanh; }
+    public void setMaKH(String maKH) { this.maDinhDanh = maKH; }
 
-    public String getHoTen() { return hoTen; }
-    public void setHoTen(String hoTen) { this.hoTen = hoTen; }
-
-    public String getSdt() { return sdt; }
-    public void setSdt(String sdt) { this.sdt = sdt; }
+    public String getSdt() { return soDienThoai; }
+    public void setSdt(String sdt) { this.soDienThoai = sdt; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
@@ -35,6 +27,6 @@ public class KhachHang {
 
     @Override
     public String toString() {
-        return maKH + " - " + hoTen + " (" + sdt + ")";
+        return maDinhDanh + " - " + hoTen + " (" + soDienThoai + ")";
     }
 }

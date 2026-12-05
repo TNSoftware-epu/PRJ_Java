@@ -3,7 +3,7 @@ package util;
 import model.TaiKhoan;
 
 /**
- * Quản lý phiên đăng nhập (Session) của người dùng hiện tại trên ứng dụng Desktop.
+ * Quản lý phiên đăng nhập (Session) và kiểm soát phân quyền RBAC ở tầng nghiệp vụ/DAO.
  */
 public final class SessionManager {
 
@@ -34,6 +34,22 @@ public final class SessionManager {
 
     public static String getCurrentRole() {
         return currentUser != null ? currentUser.getVaiTro() : "";
+    }
+
+    /**
+     * Bắt buộc người dùng hiện tại phải thuộc một trong các vai trò được phép.
+     */
+    public static void requireRole(String... allowedRoles) {
+        if (currentUser == null) {
+            throw new SecurityException("Bạn chưa đăng nhập hệ thống.");
+        }
+        String role = currentUser.getVaiTro();
+        for (String allowed : allowedRoles) {
+            if (allowed.equalsIgnoreCase(role)) {
+                return;
+            }
+        }
+        throw new SecurityException("Tài khoản vai trò '" + role + "' không có quyền thực hiện thao tác này.");
     }
 
     /**
