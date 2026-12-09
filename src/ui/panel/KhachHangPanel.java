@@ -285,35 +285,7 @@ public class KhachHangPanel extends JPanel {
         JTextField txtEmail = new JTextField(isNew ? "" : editing.getEmail(), 20);
         JTextField txtDiaChi = new JTextField(isNew ? "" : editing.getDiaChi(), 20);
 
-        // Nút Kiểm tra SĐT theo luồng SD Hình 2.13 (nếu tồn tại -> nạp KH để cập nhật & tạo đơn)
-        JPanel sdtRow = new JPanel(new BorderLayout(6, 0));
-        sdtRow.setOpaque(false);
-        sdtRow.add(txtSdt, BorderLayout.CENTER);
-        if (isNew) {
-            JButton btnCheckSdt = UITheme.createButton("Kiểm tra SĐT", UITheme.WARNING);
-            btnCheckSdt.addActionListener(e -> {
-                KhachHang found = khachHangDAO.findBySdt(txtSdt.getText().trim());
-                if (found != null) {
-                    existingFound[0] = true;
-                    txtMa.setText(found.getMaKH());
-                    txtMa.setEditable(false);
-                    txtTen.setText(found.getHoTen());
-                    txtEmail.setText(found.getEmail() != null ? found.getEmail() : "");
-                    txtDiaChi.setText(found.getDiaChi() != null ? found.getDiaChi() : "");
-                    JOptionPane.showMessageDialog(dlg,
-                        "Đã tìm thấy khách hàng '" + found.getHoTen() + "' (" + found.getMaKH() + ").\n"
-                        + "Bạn có thể cập nhật thông tin và tích 'Tạo kèm đơn hàng ngay' bên dưới.",
-                        "SĐT đã tồn tại", JOptionPane.INFORMATION_MESSAGE);
-                } else {
-                    existingFound[0] = false;
-                    txtMa.setEditable(true);
-                    JOptionPane.showMessageDialog(dlg, "Số điện thoại chưa có trong hệ thống. Bạn có thể tạo khách hàng mới.", "Chưa tồn tại", JOptionPane.INFORMATION_MESSAGE);
-                }
-            });
-            sdtRow.add(btnCheckSdt, BorderLayout.EAST);
-        }
-
-        JCheckBox chkOrder = new JCheckBox("Tạo kèm đơn hàng ngay cho khách hàng này");
+        JCheckBox chkOrder = new JCheckBox(isNew ? "Tạo kèm đơn hàng mới cho khách hàng này" : "Tạo thêm đơn hàng mới cho khách hàng này");
         chkOrder.setBackground(Color.WHITE);
         List<String> existingDhIds = donHangDAO.getAll().stream().map(DonHang::getMaDH).toList();
         JTextField txtMaDH = new JTextField(UITheme.nextCode("DH", existingDhIds), 18);
@@ -322,11 +294,18 @@ public class KhachHangPanel extends JPanel {
         List<PhongConcept> pcList = phongDAO.getAll();
         JComboBox<PhongConcept> cboPhong = new JComboBox<>(pcList.toArray(new PhongConcept[0]));
         JTextField txtNgayChup = new JTextField(LocalDateTime.now().plusDays(1).withHour(9).withMinute(0).format(INPUT_DT_FMT), 18);
-        JSpinner spnCoc = new JSpinner(new SpinnerNumberModel(500_000L, 0L, 500_000_000L, 100_000L));
+        long initCoc = !gcList.isEmpty() ? (long) Math.ceil(gcList.get(0).getGiaGoi() * 0.3) : 500_000L;
+        JSpinner spnCoc = new JSpinner(new SpinnerNumberModel(initCoc, 0L, 500_000_000L, 100_000L));
+        cboGoi.addActionListener(e -> {
+            GoiChup gc = (GoiChup) cboGoi.getSelectedItem();
+            if (gc != null) {
+                spnCoc.setValue((long) Math.ceil(gc.getGiaGoi() * 0.3));
+            }
+        });
 
         JPanel orderPanel = new JPanel(new GridBagLayout());
         orderPanel.setBackground(UITheme.CONTENT_BG);
-        orderPanel.setBorder(BorderFactory.createTitledBorder("Thông tin đơn hàng đi kèm"));
+        orderPanel.setBorder(BorderFactory.createTitledBorder("Thông tin đơn hàng mới"));
         GridBagConstraints og = new GridBagConstraints();
         og.insets = new Insets(4, 6, 4, 6);
         og.anchor = GridBagConstraints.WEST;
@@ -342,6 +321,37 @@ public class KhachHangPanel extends JPanel {
             dlg.pack();
         });
 
+        // Nút Kiểm tra SĐT theo luồng SD Hình 2.13 (nếu tồn tại -> nạp KH và mở sẵn khung tạo đơn mới)
+        JPanel sdtRow = new JPanel(new BorderLayout(6, 0));
+        sdtRow.setOpaque(false);
+        sdtRow.add(txtSdt, BorderLayout.CENTER);
+        if (isNew) {
+            JButton btnCheckSdt = UITheme.createButton("Kiểm tra SĐT", UITheme.WARNING);
+            btnCheckSdt.addActionListener(e -> {
+                KhachHang found = khachHangDAO.findBySdt(txtSdt.getText().trim());
+                if (found != null) {
+                    existingFound[0] = true;
+                    txtMa.setText(found.getMaKH());
+                    txtMa.setEditable(false);
+                    txtTen.setText(found.getHoTen());
+                    txtEmail.setText(found.getEmail() != null ? found.getEmail() : "");
+                    txtDiaChi.setText(found.getDiaChi() != null ? found.getDiaChi() : "");
+                    chkOrder.setSelected(true);
+                    orderPanel.setVisible(true);
+                    dlg.pack();
+                    JOptionPane.showMessageDialog(dlg,
+                        "Đã tìm thấy khách hàng '" + found.getHoTen() + "' (" + found.getMaKH() + ").\n"
+                        + "Khung 'Tạo kèm đơn hàng mới' đã được mở sẵn bên dưới để bạn thêm đơn hàng mới cho khách này.",
+                        "SĐT đã tồn tại", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    existingFound[0] = false;
+                    txtMa.setEditable(true);
+                    JOptionPane.showMessageDialog(dlg, "Số điện thoại chưa có trong hệ thống. Bạn có thể tạo khách hàng mới.", "Chưa tồn tại", JOptionPane.INFORMATION_MESSAGE);
+                }
+            });
+            sdtRow.add(btnCheckSdt, BorderLayout.EAST);
+        }
+
         JPanel form = new JPanel(new GridBagLayout());
         form.setBorder(new EmptyBorder(16, 20, 10, 20));
         form.setBackground(Color.WHITE);
@@ -355,12 +365,10 @@ public class KhachHangPanel extends JPanel {
         UITheme.addFormRow(form, g, 3, "Email:", txtEmail);
         UITheme.addFormRow(form, g, 4, "Địa chỉ:", txtDiaChi);
 
-        if (isNew) {
-            g.gridx = 0; g.gridy = 5; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
-            form.add(chkOrder, g);
-            g.gridy = 6;
-            form.add(orderPanel, g);
-        }
+        g.gridx = 0; g.gridy = 5; g.gridwidth = 2; g.fill = GridBagConstraints.HORIZONTAL;
+        form.add(chkOrder, g);
+        g.gridy = 6;
+        form.add(orderPanel, g);
 
         JPanel btns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 10));
         btns.setBackground(UITheme.CONTENT_BG);
@@ -376,7 +384,7 @@ public class KhachHangPanel extends JPanel {
                     txtEmail.getText().trim(),
                     txtDiaChi.getText().trim()
                 );
-                if (isNew && chkOrder.isSelected()) {
+                if (chkOrder.isSelected()) {
                     GoiChup gc = (GoiChup) cboGoi.getSelectedItem();
                     PhongConcept pc = (PhongConcept) cboPhong.getSelectedItem();
                     LocalDateTime ngay = LocalDateTime.parse(txtNgayChup.getText().trim(), INPUT_DT_FMT);
@@ -386,14 +394,18 @@ public class KhachHangPanel extends JPanel {
                         txtMaDH.getText().trim(), kh.getMaKH(), pc.getMaPhong(), gc.getMaGoi(),
                         ngay, gc.getGiaGoi(), coc, tt
                     );
-                    khachHangDAO.saveWithOrder(kh, !existingFound[0], dh);
+                    khachHangDAO.saveWithOrder(kh, isNew && !existingFound[0], dh);
                 } else if (isNew && !existingFound[0]) {
                     khachHangDAO.insert(kh);
                 } else {
                     khachHangDAO.update(kh);
                 }
                 loadData();
-                JOptionPane.showMessageDialog(dlg, "Lưu thông tin khách hàng thành công!", "Thành công", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(dlg,
+                    chkOrder.isSelected()
+                        ? "Đã lưu thông tin khách hàng và tạo mới đơn hàng '" + txtMaDH.getText().trim() + "' thành công!"
+                        : "Lưu thông tin khách hàng thành công!",
+                    "Thành công", JOptionPane.INFORMATION_MESSAGE);
                 dlg.dispose();
             } catch (Exception ex) {
                 JOptionPane.showMessageDialog(dlg, ex.getMessage(), "Lỗi dữ liệu", JOptionPane.ERROR_MESSAGE);

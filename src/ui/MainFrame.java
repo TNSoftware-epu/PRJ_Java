@@ -44,6 +44,7 @@ public class MainFrame extends javax.swing.JFrame {
     }
 
     private final Map<String, JButton> navButtons = new LinkedHashMap<>();
+    private final Map<String, JPanel> modulePanels = new LinkedHashMap<>();
     private final AuditLogDAO auditLogDAO = new AuditLogDAO();
 
     public MainFrame() {
@@ -74,18 +75,20 @@ public class MainFrame extends javax.swing.JFrame {
             if (!allowedModules.contains(mod)) {
                 continue;
             }
-            cardPanel.add(createModulePanel(mod), mod);
+            JPanel panel = createModulePanel(mod);
+            modulePanels.put(mod, panel);
+            cardPanel.add(panel, mod);
             if (firstAllowed == null) {
                 firstAllowed = mod;
             }
             JButton btn = createSidebarButton(mod);
-            btn.addActionListener(e -> switchModule(mod));
+            btn.addActionListener(e -> switchModule(mod, true));
             navButtons.put(mod, btn);
             pnlNavList.add(btn);
             pnlNavList.add(Box.createVerticalStrut(6));
         }
         if (firstAllowed != null) {
-            switchModule(firstAllowed);
+            switchModule(firstAllowed, false);
         }
     }
 
@@ -165,6 +168,7 @@ public class MainFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnLogoutActionPerformed
 
     public void registerModulePanel(String moduleKey, JPanel panel) {
+        modulePanels.put(moduleKey, panel);
         cardPanel.add(panel, moduleKey);
         cardPanel.revalidate();
         cardPanel.repaint();
@@ -174,11 +178,31 @@ public class MainFrame extends javax.swing.JFrame {
         return RBAC.getOrDefault(role, Collections.emptySet());
     }
 
-    private void switchModule(String mod) {
+    private void switchModule(String mod, boolean refresh) {
+        if (refresh) {
+            refreshModulePanel(modulePanels.get(mod));
+        }
         ((CardLayout) cardPanel.getLayout()).show(cardPanel, mod);
         for (Map.Entry<String, JButton> entry : navButtons.entrySet()) {
             boolean active = entry.getKey().equals(mod);
             entry.getValue().setBackground(active ? UITheme.SIDEBAR_ACTIVE : UITheme.SIDEBAR_BG);
+        }
+    }
+
+    private void refreshModulePanel(JPanel panel) {
+        if (panel instanceof TaiKhoanPanel tk) {
+            tk.loadTaiKhoan();
+            tk.loadAuditLogs();
+        } else if (panel instanceof NhanVienPanel nv) {
+            nv.refreshAll();
+        } else if (panel instanceof KhachHangPanel kh) {
+            kh.loadData();
+        } else if (panel instanceof DonHangPanel dh) {
+            dh.loadData();
+        } else if (panel instanceof LichLamPanel ll) {
+            ll.loadData(null, null);
+        } else if (panel instanceof GoiChupPanel gc) {
+            gc.loadData();
         }
     }
 
